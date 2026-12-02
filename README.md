@@ -68,6 +68,15 @@ Open-source native Windows desktop companion **vibe coded** with **Tauri v2 (Rus
 
 </details>
 
+<details>
+<summary><strong>Latest Installer SHA-256 (v0.0.1)</strong></summary>
+
+```text
+6d17e17deb5cfdd024f48ec0cb017ec37f57ccd9c1f4be233b5c042321d817c0  AsoRive-Setup.exe
+```
+
+</details>
+
 ---
 
 ## Features[^2]

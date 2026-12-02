@@ -187,32 +187,31 @@ jobs:
           }
 
       # -----------------------------------------------------------------------
-      # Stage 3: Generate checksums, upload artifact & publish GitHub Release
+      # Stage 3: Compute checksum, upload artifact & publish GitHub Release
       # -----------------------------------------------------------------------
-      - name: Generate SHA-256 checksums
+      - name: Compute SHA-256 checksum
+        id: sha256
         shell: pwsh
         run: |
           $hash = (Get-FileHash -Path "dist-installer\AsoRive-Setup.exe" -Algorithm SHA256).Hash.ToLower()
-          "$hash  AsoRive-Setup.exe" | Out-File -FilePath "dist-installer\SHA256SUMS.txt" -Encoding ascii
-          Get-Content "dist-installer\SHA256SUMS.txt"
+          "installer=$hash" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "AsoRive-Setup.exe SHA-256: $hash"
 
       - name: Upload final Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: AsoRive-Setup-Windows-x64
-          path: |
-            dist-installer/AsoRive-Setup.exe
-            dist-installer/SHA256SUMS.txt
+          path: dist-installer/AsoRive-Setup.exe
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            dist-installer/AsoRive-Setup.exe
-            dist-installer/SHA256SUMS.txt
+          files: dist-installer/AsoRive-Setup.exe
           body: |
             ## AsoRive Windows Installer
 
             Download **`AsoRive-Setup.exe`** below to install or update AsoRive on Windows 10/11 (x64).
+
+            **SHA-256:** `${{ steps.sha256.outputs.installer }}`
