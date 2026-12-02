@@ -216,12 +216,3 @@ jobs:
             ## AsoRive Windows Installer
 
             Download **`AsoRive-Setup.exe`** below to install or update AsoRive on Windows 10/11 (x64).
-
-            ### Verification & Code Signing Policy
-            Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-            See [SECURITY.md](https://github.com/Chickener-waterloo/AsoRive/blob/main/SECURITY.md) for the full Code Signing Policy, team roles, and privacy policy.
-
-            Verify integrity with `SHA256SUMS.txt`:
-            ```powershell
-            Get-FileHash .\AsoRive-Setup.exe -Algorithm SHA256
-            ```
