@@ -331,24 +331,44 @@ export function ScannerView({
     return scanResult.candidates.filter((c) => c.category !== "large_media");
   }, [scanResult, usageLevel]);
 
+  // Pre-build a fast lowercase search haystack per candidate once per scan + language
+  // so typing in the search bar stays instant even with thousands of detected files.
+  const searchIndex = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of eligibleCandidates) {
+      const parts = [
+        c.file_name,
+        c.relative_path,
+        c.reason,
+        translateScanReason(lang, c.reason),
+        c.category,
+        getTranslatedCategoryLabel(lang, c.category, false),
+        c.safety,
+        getTranslatedSafetyLabel(lang, c.safety),
+      ];
+      if (c.detected_language) {
+        parts.push(c.detected_language, translateLanguageName(lang, c.detected_language));
+      }
+      map.set(c.id, parts.join(" ").toLowerCase());
+    }
+    return map;
+  }, [eligibleCandidates, lang]);
+
   const visibleCandidates = useMemo(() => {
-    const q = deferredSearch.trim().toLowerCase();
+    const terms = deferredSearch
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     return eligibleCandidates.filter((c) => {
       if (activeCategory !== "all" && c.category !== activeCategory) {
         return false;
       }
-      if (!q) return true;
-      return (
-        c.file_name.toLowerCase().includes(q) ||
-        c.relative_path.toLowerCase().includes(q) ||
-        c.reason.toLowerCase().includes(q) ||
-        translateScanReason(lang, c.reason).toLowerCase().includes(q) ||
-        (c.detected_language &&
-          (c.detected_language.toLowerCase().includes(q) ||
-            translateLanguageName(lang, c.detected_language).toLowerCase().includes(q)))
-      );
+      if (terms.length === 0) return true;
+      const hay = searchIndex.get(c.id) ?? "";
+      return terms.every((term) => hay.includes(term));
     });
-  }, [eligibleCandidates, activeCategory, deferredSearch, lang]);
+  }, [eligibleCandidates, activeCategory, deferredSearch, searchIndex]);
 
   const languageGroups = useMemo(() => {
     const map = new Map<string, { lang: string; ids: string[]; bytes: number }>();
@@ -1276,6 +1296,22 @@ export function ScannerView({
                     if (scrollRef.current) scrollRef.current.scrollTop = 0;
                   }}
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-icon"
+                    style={{ width: 22, height: 22, padding: 0, flexShrink: 0 }}
+                    title={t("clear")}
+                    aria-label={t("clear")}
+                    onClick={() => {
+                      setSearchQuery("");
+                      setScrollTop(0);
+                      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+                    }}
+                  >
+                    <X size={12} />
+                  </button>
+                )}
               </div>
               {usageLevel <= 1 && (
                 <button
@@ -1321,19 +1357,47 @@ export function ScannerView({
             className="candidates-scroll"
             onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
           >
-            <div style={{ position: "relative", height: totalHeight }}>
-              {windowedCandidates.map((c, idx) => (
-                <FileRow
-                  key={c.id}
-                  candidate={c}
-                  checked={selectedIds.has(c.id)}
-                  topOffset={(startIdx + idx) * ROW_HEIGHT}
-                  showPowerMeta={usageLevel >= 3}
-                  onToggle={toggleOne}
-                  onReveal={onRevealPath}
-                />
-              ))}
-            </div>
+            {visibleCandidates.length === 0 ? (
+              <div
+                className="empty-state"
+                style={{ minHeight: 180, padding: "28px 16px" }}
+              >
+                <Search size={22} style={{ color: "var(--text-muted)" }} />
+                <div style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
+                  {searchQuery.trim()
+                    ? `No files match "${searchQuery.trim()}"`
+                    : t("already_clean_title")}
+                </div>
+                {(searchQuery.trim() || activeCategory !== "all") && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setActiveCategory("all");
+                      setScrollTop(0);
+                      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+                    }}
+                  >
+                    {t("clear")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div style={{ position: "relative", height: totalHeight }}>
+                {windowedCandidates.map((c, idx) => (
+                  <FileRow
+                    key={c.id}
+                    candidate={c}
+                    checked={selectedIds.has(c.id)}
+                    topOffset={(startIdx + idx) * ROW_HEIGHT}
+                    showPowerMeta={usageLevel >= 3}
+                    onToggle={toggleOne}
+                    onReveal={onRevealPath}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Floating Frosted-Glass Trim Dock */}

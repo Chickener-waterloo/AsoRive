@@ -33,12 +33,10 @@ fn move_file_cross_drive(src: &Path, dst: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn ensure_inside_game_root(game_root: &Path, target: &Path) -> Result<PathBuf, String> {
-    let canon_root = fs::canonicalize(game_root)
-        .map_err(|e| format!("Invalid game directory: {e}"))?;
+fn ensure_inside_canon_root(canon_root: &Path, target: &Path) -> Result<PathBuf, String> {
     let canon_target = fs::canonicalize(target)
         .map_err(|e| format!("File not found or inaccessible: {e}"))?;
-    if !canon_target.starts_with(&canon_root) {
+    if !canon_target.starts_with(canon_root) {
         return Err("Refused to modify file outside the selected game folder.".into());
     }
     Ok(canon_target)
@@ -59,6 +57,8 @@ pub fn execute_trim(req: &TrimRequest, settings: &mut AppSettings) -> Result<Tri
     if req.files.is_empty() {
         return Err("No files selected to trim.".into());
     }
+    let canon_root = fs::canonicalize(game_root)
+        .map_err(|e| format!("Invalid game directory: {e}"))?;
 
     let mut processed_count = 0usize;
     let mut failed_count = 0usize;
@@ -85,10 +85,12 @@ pub fn execute_trim(req: &TrimRequest, settings: &mut AppSettings) -> Result<Tri
     }
 
     let mut quarantine_entries: Vec<QuarantineEntry> = Vec::new();
+    let mut seen_canon_paths: std::collections::HashSet<PathBuf> =
+        std::collections::HashSet::with_capacity(req.files.len());
 
     for file in &req.files {
         let src = Path::new(&file.full_path);
-        let canon_src = match ensure_inside_game_root(game_root, src) {
+        let canon_src = match ensure_inside_canon_root(&canon_root, src) {
             Ok(p) => p,
             Err(e) => {
                 failed_count += 1;
@@ -96,6 +98,9 @@ pub fn execute_trim(req: &TrimRequest, settings: &mut AppSettings) -> Result<Tri
                 continue;
             }
         };
+        if !seen_canon_paths.insert(canon_src.clone()) {
+            continue;
+        }
 
         let size = match fs::metadata(&canon_src) {
             Ok(m) => m.len(),

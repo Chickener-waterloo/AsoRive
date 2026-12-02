@@ -1,6 +1,10 @@
 use crate::models::{default_enabled_platforms, AppSettings, LanguageOption, RemovalMode};
+use once_cell::sync::Lazy;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::RwLock;
+
+static SETTINGS_CACHE: Lazy<RwLock<Option<AppSettings>>> = Lazy::new(|| RwLock::new(None));
 
 pub fn app_data_root() -> PathBuf {
     let base = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
@@ -62,6 +66,12 @@ impl Default for AppSettings {
 }
 
 pub fn load_settings() -> AppSettings {
+    if let Ok(guard) = SETTINGS_CACHE.read() {
+        if let Some(cached) = guard.as_ref() {
+            return cached.clone();
+        }
+    }
+
     let path = settings_path();
     let candidate = if path.exists() {
         Some(path)
@@ -69,31 +79,37 @@ pub fn load_settings() -> AppSettings {
         legacy_settings_paths().into_iter().find(|p| p.exists())
     };
 
-    let Some(candidate) = candidate else {
-        return AppSettings::default();
+    let loaded = if let Some(candidate) = candidate {
+        fs::read_to_string(&candidate)
+            .ok()
+            .and_then(|raw| serde_json::from_str::<AppSettings>(&raw).ok())
+            .map(|mut parsed| {
+                if parsed.keep_languages.is_empty() {
+                    parsed.keep_languages = vec!["en".to_string()];
+                }
+                if parsed.quarantine_dir.trim().is_empty() {
+                    parsed.quarantine_dir = default_quarantine_dir().to_string_lossy().to_string();
+                }
+                if parsed.large_media_threshold_mb == 0 {
+                    parsed.large_media_threshold_mb = 25;
+                }
+                if parsed.usage_level > 3 {
+                    parsed.usage_level = 3;
+                }
+                if parsed.ui_language.trim().is_empty() {
+                    parsed.ui_language = "en".to_string();
+                }
+                parsed
+            })
+            .unwrap_or_default()
+    } else {
+        AppSettings::default()
     };
 
-    if let Ok(raw) = fs::read_to_string(&candidate) {
-        if let Ok(mut parsed) = serde_json::from_str::<AppSettings>(&raw) {
-            if parsed.keep_languages.is_empty() {
-                parsed.keep_languages = vec!["en".to_string()];
-            }
-            if parsed.quarantine_dir.trim().is_empty() {
-                parsed.quarantine_dir = default_quarantine_dir().to_string_lossy().to_string();
-            }
-            if parsed.large_media_threshold_mb == 0 {
-                parsed.large_media_threshold_mb = 25;
-            }
-            if parsed.usage_level > 3 {
-                parsed.usage_level = 3;
-            }
-            if parsed.ui_language.trim().is_empty() {
-                parsed.ui_language = "en".to_string();
-            }
-            return parsed;
-        }
+    if let Ok(mut guard) = SETTINGS_CACHE.write() {
+        *guard = Some(loaded.clone());
     }
-    AppSettings::default()
+    loaded
 }
 
 pub fn save_settings(settings: &AppSettings) -> Result<(), String> {
@@ -103,7 +119,17 @@ pub fn save_settings(settings: &AppSettings) -> Result<(), String> {
     }
     let json = serde_json::to_string_pretty(settings)
         .map_err(|e| format!("Failed to serialize settings: {e}"))?;
-    fs::write(&path, json).map_err(|e| format!("Failed to save settings: {e}"))
+    // Atomic write-then-replace so a crash or power cut can never leave a corrupted 0-byte settings.json
+    let tmp_path = path.with_extension("json.tmp");
+    fs::write(&tmp_path, &json).map_err(|e| format!("Failed to save settings: {e}"))?;
+    if fs::rename(&tmp_path, &path).is_err() {
+        fs::write(&path, &json).map_err(|e| format!("Failed to save settings: {e}"))?;
+        let _ = fs::remove_file(&tmp_path);
+    }
+    if let Ok(mut guard) = SETTINGS_CACHE.write() {
+        *guard = Some(settings.clone());
+    }
+    Ok(())
 }
 
 pub fn supported_languages() -> Vec<LanguageOption> {

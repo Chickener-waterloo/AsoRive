@@ -199,6 +199,7 @@ export function App() {
   const separatedOnlineAttemptedRef = useRef<Set<string>>(new Set());
   const settingsSaveTimerRef = useRef<number | null>(null);
   const bgScanRunIdRef = useRef(0);
+  const activeScanReqIdRef = useRef(0);
   const onboardingCompletedRef = useRef<boolean>(false);
   const uiLangRef = useRef(normalizeUiLang(settings.ui_language));
   uiLangRef.current = normalizeUiLang(settings.ui_language);
@@ -276,10 +277,32 @@ export function App() {
       }
     };
 
+    const waitUntilVisible = () =>
+      new Promise<void>((resolve) => {
+        if (!document.hidden || bgScanRunIdRef.current !== runId) {
+          resolve();
+          return;
+        }
+        const onVis = () => {
+          if (!document.hidden || bgScanRunIdRef.current !== runId) {
+            document.removeEventListener("visibilitychange", onVis);
+            resolve();
+          }
+        };
+        document.addEventListener("visibilitychange", onVis);
+      });
+
     let cursor = 0;
     const worker = async () => {
       while (cursor < queue.length && bgScanRunIdRef.current === runId) {
+        if (document.hidden) {
+          await waitUntilVisible();
+          if (bgScanRunIdRef.current !== runId) return;
+        }
         const game = queue[cursor++];
+        if (!force && scanCacheRef.current.has(game.id)) {
+          continue;
+        }
         try {
           const res = await api.scanGameFolder(game);
           if (bgScanRunIdRef.current !== runId) return;
@@ -301,11 +324,15 @@ export function App() {
           };
           queueFlush();
         }
+        // Brief yield between games so background disk I/O stays ultra gentle on the PC
+        if (cursor < queue.length && bgScanRunIdRef.current === runId) {
+          await new Promise((r) => window.setTimeout(r, 45));
+        }
       }
     };
 
-    // Run 2 parallel background scan workers and flush remaining results when done
-    void Promise.all([worker(), worker()]).then(flushPending);
+    // Run 1 gentle sequential background worker so AsoRive never saturates SSD or CPU queues
+    void worker().then(flushPending);
   }, []);
 
   const showToast = useCallback(
@@ -548,13 +575,31 @@ export function App() {
     startBackgroundEstimates,
   ]);
 
+  // Pause decorative GPU animations while AsoRive is unfocused or minimized (0% idle GPU drain while gaming)
+  useEffect(() => {
+    const syncActiveClass = () => {
+      const inactive = document.hidden || !document.hasFocus();
+      document.body.classList.toggle("window-inactive", inactive);
+    };
+    syncActiveClass();
+    window.addEventListener("blur", syncActiveClass);
+    window.addEventListener("focus", syncActiveClass);
+    document.addEventListener("visibilitychange", syncActiveClass);
+    return () => {
+      window.removeEventListener("blur", syncActiveClass);
+      window.removeEventListener("focus", syncActiveClass);
+      document.removeEventListener("visibilitychange", syncActiveClass);
+      document.body.classList.remove("window-inactive");
+    };
+  }, []);
+
   // Real-time PC platform installation watcher: detects newly installed/uninstalled launchers live
   useEffect(() => {
     let cancelled = false;
     let inFlight = false;
 
     const pollInstalledPlatforms = async () => {
-      if (cancelled || inFlight || document.hidden) return;
+      if (cancelled || inFlight || document.hidden || !document.hasFocus()) return;
       inFlight = true;
       try {
         const live = await api.checkInstalledPlatforms();
@@ -586,7 +631,7 @@ export function App() {
     };
 
     void pollInstalledPlatforms();
-    const intervalMs = activeTab === "settings" ? 2500 : 10000;
+    const intervalMs = activeTab === "settings" ? 8000 : 30000;
     const timer = window.setInterval(() => void pollInstalledPlatforms(), intervalMs);
     const onFocus = () => void pollInstalledPlatforms();
     const onVis = () => {
@@ -605,11 +650,13 @@ export function App() {
 
   const runScan = useCallback(
     async (game: GameInfo, forceFresh = false) => {
+      const reqId = ++activeScanReqIdRef.current;
       setSelectedGame(game);
 
       if (!forceFresh) {
         const cached = scanCacheRef.current.get(game.id);
         if (cached) {
+          setIsScanning(false);
           setScanResult(cached);
           setSelectedGame(cached.game);
           return;
@@ -630,8 +677,6 @@ export function App() {
             scanning: false,
           },
         }));
-        setScanResult(result);
-        setSelectedGame(result.game);
         setRawGames((prev) =>
           prev.map((g) =>
             g.id === result.game.id
@@ -643,10 +688,17 @@ export function App() {
               : g
           )
         );
+        // Ignore stale response if the user already switched to another game while this scan was running
+        if (activeScanReqIdRef.current !== reqId) return;
+        setScanResult(result);
+        setSelectedGame(result.game);
       } catch (err) {
+        if (activeScanReqIdRef.current !== reqId) return;
         showToast(tr("toast_scan_failed", { err: String(err) }), { isError: true });
       } finally {
-        setIsScanning(false);
+        if (activeScanReqIdRef.current === reqId) {
+          setIsScanning(false);
+        }
       }
     },
     [showToast, tr]

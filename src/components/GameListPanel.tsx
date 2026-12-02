@@ -25,6 +25,7 @@ import {
 import {
   memo,
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -396,6 +397,7 @@ export const GameListPanel = memo(function GameListPanel({
 }: GameListPanelProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [sortBy, setSortBy] = useState<"savings" | "size" | "name">("savings");
   const [confirmFixAllOpen, setConfirmFixAllOpen] = useState(false);
   const [ctxMenu, setCtxMenu] = useState<{
@@ -564,31 +566,37 @@ export const GameListPanel = memo(function GameListPanel({
   );
 
   const matchingGroupKeys = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const terms = deferredQuery
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     const set = new Set<string>();
     for (const grp of sortedGroups) {
       if (hideCleanGames && isGroupClean(grp)) {
         continue;
       }
-      if (!q) {
+      if (terms.length === 0) {
         set.add(grp.groupKey);
         continue;
       }
       const matched = grp.variants.some((g) => {
         const plat = resolveGamePlatform(g, platformOverrides);
         const note = gameDetailsOverrides[g.id]?.notes?.toLowerCase() ?? "";
-        return (
-          g.name.toLowerCase().includes(q) ||
-          g.install_path.toLowerCase().includes(q) ||
-          note.includes(q) ||
-          matchesPlatformSearch(plat, q) ||
-          (g.matched_profile && g.matched_profile.toLowerCase().includes(q))
-        );
+        const hay = `${g.name} ${g.install_path} ${note} ${g.matched_profile ?? ""}`.toLowerCase();
+        return terms.every((term) => hay.includes(term) || matchesPlatformSearch(plat, term));
       });
       if (matched) set.add(grp.groupKey);
     }
     return set;
-  }, [sortedGroups, query, platformOverrides, gameDetailsOverrides, hideCleanGames, isGroupClean]);
+  }, [
+    sortedGroups,
+    deferredQuery,
+    platformOverrides,
+    gameDetailsOverrides,
+    hideCleanGames,
+    isGroupClean,
+  ]);
 
   const filteredGroups = useMemo(
     () => sortedGroups.filter((grp) => matchingGroupKeys.has(grp.groupKey)),
@@ -685,7 +693,7 @@ export const GameListPanel = memo(function GameListPanel({
         return kept.length === prev.length ? prev : kept;
       });
 
-      // Spawn smooth fade-out ghosts for tiles leaving the visible set
+      // Spawn smooth fade-out ghosts (capped at 24 simultaneous tiles to keep GPU frame times crisp on huge libraries)
       const newlyExiting: ExitingTile[] = [];
       for (const [key, prev] of prevRectsRef.current.entries()) {
         if (!nextKeys.has(key)) {
@@ -702,7 +710,7 @@ export const GameListPanel = memo(function GameListPanel({
         }
       }
 
-      if (newlyExiting.length > 0) {
+      if (newlyExiting.length > 0 && newlyExiting.length <= 24) {
         setExitingTiles((prev) => {
           const filteredPrev = prev.filter(
             (existing) => !newlyExiting.some((n) => n.groupKey === existing.groupKey)
@@ -722,6 +730,8 @@ export const GameListPanel = memo(function GameListPanel({
       }
 
       // Animate surviving tiles via FLIP glide & newly appearing tiles via soft fade-in
+      // Skip expensive blur keyframes when animating large batches (> 24 tiles)
+      const useLightEnter = filteredGroups.length > 24;
       for (const grp of filteredGroups) {
         const el = cellRefs.current.get(grp.groupKey);
         if (!el) continue;
@@ -740,28 +750,26 @@ export const GameListPanel = memo(function GameListPanel({
                 { transform: "translate3d(0, 0, 0)" },
               ],
               {
-                duration: 460,
+                duration: 380,
                 easing: "cubic-bezier(0.16, 1, 0.3, 1)",
               }
             );
           }
-        } else {
+        } else if (!useLightEnter) {
           el.getAnimations().forEach((a) => a.cancel());
           el.animate(
             [
               {
                 opacity: 0,
-                transform: "scale(0.93) translateY(8px)",
-                filter: "blur(4px)",
+                transform: "scale(0.95) translateY(6px)",
               },
               {
                 opacity: 1,
                 transform: "scale(1) translateY(0)",
-                filter: "blur(0px)",
               },
             ],
             {
-              duration: 440,
+              duration: 340,
               easing: "cubic-bezier(0.16, 1, 0.3, 1)",
             }
           );

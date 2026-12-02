@@ -204,8 +204,22 @@ export function useGamepadNavigation({
       return null;
     };
 
+    const isWindowInteractive = () => !document.hidden && document.hasFocus();
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const loop = (now: number) => {
       if (!mounted) return;
+      if (!isWindowInteractive()) {
+        rafId = 0;
+        holdDir = null;
+        return;
+      }
       const pad = getPrimaryPad();
       if (!pad) {
         rafId = 0;
@@ -321,7 +335,7 @@ export function useGamepadNavigation({
         setState((prev) =>
           prev.connected ? prev : { connected: true, active: false, controllerName: pad.id }
         );
-        if (!rafId) {
+        if (!rafId && isWindowInteractive()) {
           rafId = requestAnimationFrame(loop);
         }
       }
@@ -330,25 +344,42 @@ export function useGamepadNavigation({
     const onConnect = () => startIfConnected();
     const onDisconnect = () => {
       if (!getPrimaryPad()) {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
+        stopLoop();
         document.body.classList.remove("gamepad-active");
         setState({ connected: false, active: false, controllerName: "" });
+      }
+    };
+    const onWindowBlur = () => {
+      stopLoop();
+      holdDir = null;
+    };
+    const onWindowFocus = () => {
+      startIfConnected();
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        onWindowBlur();
+      } else {
+        startIfConnected();
       }
     };
 
     window.addEventListener("gamepadconnected", onConnect);
     window.addEventListener("gamepaddisconnected", onDisconnect);
+    window.addEventListener("blur", onWindowBlur);
+    window.addEventListener("focus", onWindowFocus);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     startIfConnected();
 
     return () => {
       mounted = false;
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
       window.removeEventListener("gamepadconnected", onConnect);
       window.removeEventListener("gamepaddisconnected", onDisconnect);
+      window.removeEventListener("blur", onWindowBlur);
+      window.removeEventListener("focus", onWindowFocus);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("mousemove", handleMouseMove);
       document.body.classList.remove("gamepad-active");
     };

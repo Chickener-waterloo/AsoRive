@@ -49,9 +49,28 @@ interface GameFrame3DProps {
   onContextMenuFrame?: (e: React.MouseEvent<HTMLDivElement>) => void;
 }
 
-// Module-level caches for instant (<0.3ms) smart art framing & PNG logo legibility checks
+// Bounded module-level caches + single reused offscreen canvas for instant (<0.3ms) smart art framing & logo checks
+const MAX_ART_CACHE = 400;
 const FOCAL_POS_CACHE = new Map<string, string>();
 const LOGO_META_CACHE = new Map<string, { valid: boolean; darkInk: boolean }>();
+let SHARED_ANALYSIS_CANVAS: HTMLCanvasElement | null = null;
+
+function setBoundedCache<V>(map: Map<string, V>, key: string, value: V) {
+  if (map.size >= MAX_ART_CACHE) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(key, value);
+}
+
+function getSharedAnalysisContext(w: number, h: number): CanvasRenderingContext2D | null {
+  if (!SHARED_ANALYSIS_CANVAS) {
+    SHARED_ANALYSIS_CANVAS = document.createElement("canvas");
+  }
+  if (SHARED_ANALYSIS_CANVAS.width !== w) SHARED_ANALYSIS_CANVAS.width = w;
+  if (SHARED_ANALYSIS_CANVAS.height !== h) SHARED_ANALYSIS_CANVAS.height = h;
+  return SHARED_ANALYSIS_CANVAS.getContext("2d", { willReadFrequently: true });
+}
 
 function computeSmartObjectPosition(img: HTMLImageElement, src: string): string {
   if (!src) return "50% 50%";
@@ -65,12 +84,12 @@ function computeSmartObjectPosition(img: HTMLImageElement, src: string): string 
   const aspect = natW / natH;
   // Already portrait tile aspect (~0.71) -> preserve exact full framing
   if (aspect >= 0.62 && aspect <= 0.88) {
-    FOCAL_POS_CACHE.set(src, "50% 50%");
+    setBoundedCache(FOCAL_POS_CACHE, src, "50% 50%");
     return "50% 50%";
   }
   // Extra-tall vertical image -> favor upper framing so faces/subjects stay visible
   if (aspect < 0.62) {
-    FOCAL_POS_CACHE.set(src, "50% 24%");
+    setBoundedCache(FOCAL_POS_CACHE, src, "50% 24%");
     return "50% 24%";
   }
 
@@ -79,11 +98,9 @@ function computeSmartObjectPosition(img: HTMLImageElement, src: string): string 
     try {
       const W = 48;
       const H = 20;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const ctx = getSharedAnalysisContext(W, H);
       if (ctx) {
+        ctx.clearRect(0, 0, W, H);
         ctx.drawImage(img, 0, 0, W, H);
         const data = ctx.getImageData(0, 0, W, H).data;
         const lum = new Float32Array(W * H);
@@ -138,7 +155,7 @@ function computeSmartObjectPosition(img: HTMLImageElement, src: string): string 
         const denom = Math.max(1, W - winCols);
         const posX = Math.round(Math.max(10, Math.min(90, (bestX0 / denom) * 100)));
         const pos = `${posX}% 24%`;
-        FOCAL_POS_CACHE.set(src, pos);
+        setBoundedCache(FOCAL_POS_CACHE, src, pos);
         return pos;
       }
     } catch {
@@ -166,10 +183,7 @@ function inspectFloatingLogoImg(
   try {
     const W = 48;
     const H = 24;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const ctx = getSharedAnalysisContext(W, H);
     if (ctx) {
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
@@ -188,12 +202,12 @@ function inspectFloatingLogoImg(
       }
       if (opaqueCount === 0) {
         const res = { valid: false, darkInk: false };
-        LOGO_META_CACHE.set(src, res);
+        setBoundedCache(LOGO_META_CACHE, src, res);
         return res;
       }
       const avgLum = lumSum / opaqueCount;
       const res = { valid: true, darkInk: avgLum < 62 };
-      LOGO_META_CACHE.set(src, res);
+      setBoundedCache(LOGO_META_CACHE, src, res);
       return res;
     }
   } catch {

@@ -7764,3 +7764,33 @@ body.gamepad-active *:focus {
   background: rgba(255, 255, 255, 0.035);
   border-color: rgba(255, 255, 255, 0.07);
 }
+
+
+/* ======================================================
+   PC-FRIENDLY IDLE GPU & RENDERING OPTIMIZATIONS
+   ====================================================== */
+.library-list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 74px;
+}
+
+.library-tile-cell {
+  contain: layout style;
+}
+
+/* Pause continuous animations when minimized or unfocused so AsoRive uses ~0% GPU while gaming */
+body.window-inactive *,
+body.window-inactive *::before,
+body.window-inactive *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

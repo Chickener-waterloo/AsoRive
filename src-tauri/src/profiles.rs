@@ -66,7 +66,7 @@ fn build_builtin_profiles() -> Vec<GameProfile> {
         "localized data pack (.psarc)",
     ));
     tlou_rules.extend(non_english_speech_rules(
-        |tok, _| format!("**/movies/*[-_.]{tok}.*"),
+        |tok, _| format!("**/movies/*[-_.]{tok}.{{bk2,bik,mp4,webm,usm,mkv,wmv,mov,sfd,ogv}}"),
         "localized cutscene video",
     ));
     tlou_rules.extend(vec![
@@ -210,9 +210,21 @@ fn build_builtin_profiles() -> Vec<GameProfile> {
     ]);
 
     let mut gow_rules = non_english_speech_rules(
-        |tok, _| format!("**/exec/**/*_{tok}.*"),
-        "localized audio/video pack",
+        |tok, _| format!("**/exec/**/*speech*[-_.]{tok}.*"),
+        "localized voiceover pack",
     );
+    gow_rules.extend(non_english_speech_rules(
+        |tok, _| format!("**/exec/**/*voice*[-_.]{tok}.*"),
+        "localized voiceover pack",
+    ));
+    gow_rules.extend(non_english_speech_rules(
+        |tok, _| format!("**/exec/**/*lang*[-_.]{tok}.*"),
+        "localized audio/language pack",
+    ));
+    gow_rules.extend(non_english_speech_rules(
+        |tok, _| format!("**/movies/*[-_.]{tok}.{{bk2,bik,mp4,webm,usm,mkv,wmv,mov}}"),
+        "localized cutscene video",
+    ));
     gow_rules.extend(vec![
         GameProfileRule {
             pattern: "**/movies/*sony*.*".into(),
@@ -252,7 +264,7 @@ fn build_builtin_profiles() -> Vec<GameProfile> {
     ];
 
     let mut ff_rules = non_english_speech_rules(
-        |tok, _| format!("**/Movies/**/*_{tok}.*"),
+        |tok, _| format!("**/Movies/**/*_{tok}.{{bk2,bik,mp4,webm,usm,mkv,wmv,mov,sfd,ogv}}"),
         "localized pre-rendered cutscene video",
     );
     ff_rules.extend(vec![

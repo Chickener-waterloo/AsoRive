@@ -878,9 +878,23 @@ fn install_panic_logger() {
     }));
 }
 
+fn configure_pc_friendly_thread_pool() {
+    // Cap Rayon worker threads to half the machine's logical cores (2..=4) so AsoRive scans
+    // never peg 100% CPU or stutter games, Discord, or streams running alongside it.
+    let cores = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4);
+    let friendly_threads = (cores / 2).clamp(2, 4);
+    let _ = rayon::ThreadPoolBuilder::new()
+        .num_threads(friendly_threads)
+        .thread_name(|idx| format!("asorive-worker-{idx}"))
+        .build_global();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     install_panic_logger();
+    configure_pc_friendly_thread_pool();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
