@@ -1,0 +1,1699 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AsoRive Setup</title>
+    <style>
+      :root {
+        --bg: #06050c;
+        --panel: rgba(20, 14, 34, 0.84);
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f5f3ff;
+        --muted: #9b8fb8;
+        --violet: #a855f7;
+        --orchid: #e879f9;
+        --rose: #fb7185;
+        --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background:
+          radial-gradient(circle at 85% 0%, rgba(168, 85, 247, 0.22), transparent 50%),
+          radial-gradient(circle at 12% 100%, rgba(232, 121, 249, 0.13), transparent 48%),
+          var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+        font-size: 13.5px;
+        overflow: hidden;
+        user-select: none;
+      }
+      .wrap {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 26px 18px;
+        gap: 13px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+      .lang-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: 10px;
+        background: linear-gradient(145deg, rgba(32, 22, 54, 0.88), rgba(14, 10, 26, 0.92));
+        border: 1px solid rgba(192, 132, 252, 0.34);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+        color: #e9d5ff;
+        flex-shrink: 0;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      }
+      .lang-pill:hover,
+      .lang-pill:focus-within {
+        border-color: rgba(216, 180, 254, 0.72);
+        box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+      }
+      .lang-pill select {
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #f5f3ff;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        padding-right: 2px;
+      }
+      .lang-pill select option {
+        background: #140e22;
+        color: #f5f3ff;
+      }
+      .logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: linear-gradient(145deg, rgba(139, 92, 246, 0.24), rgba(232, 121, 249, 0.1));
+        border: 1px solid rgba(192, 132, 252, 0.48);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 8px 26px rgba(168, 85, 247, 0.28);
+        flex-shrink: 0;
+      }
+      .wordmark {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+      .wordmark span {
+        background: linear-gradient(135deg, var(--violet), var(--orchid));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .etym {
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 15px 17px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      label.field-label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .path-row {
+        display: flex;
+        gap: 8px;
+      }
+      input[type="text"],
+      input[type="password"] {
+        flex: 1;
+        min-width: 0;
+        background: rgba(6, 5, 12, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 8px 10px;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 12px;
+        outline: none;
+        user-select: text;
+        transition: border-color 0.16s ease;
+      }
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        border-color: rgba(192, 132, 252, 0.65);
+      }
+      input[type="password"]::placeholder {
+        color: rgba(155, 143, 184, 0.68);
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      }
+
+      /* SteamGridDB Optional Pairing Card */
+      .sgdb-card {
+        border-radius: 12px;
+        border: 1px solid rgba(192, 132, 252, 0.22);
+        background: linear-gradient(145deg, rgba(30, 19, 54, 0.68), rgba(11, 8, 22, 0.88));
+        padding: 11px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .sgdb-card.paired {
+        border-color: rgba(52, 211, 153, 0.44);
+        box-shadow: 0 0 18px rgba(16, 185, 129, 0.12);
+      }
+      .sgdb-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .sgdb-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+      .sgdb-title-wrap svg {
+        color: #c084fc;
+        flex-shrink: 0;
+      }
+      .sgdb-card.paired .sgdb-title-wrap svg {
+        color: #34d399;
+      }
+      .sgdb-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #f5f3ff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sgdb-pill {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(168, 85, 247, 0.16);
+        border: 1px solid rgba(192, 132, 252, 0.34);
+        color: #e9d5ff;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .sgdb-pill.paired {
+        background: rgba(16, 185, 129, 0.16);
+        border-color: rgba(52, 211, 153, 0.48);
+        color: #6ee7b7;
+      }
+      .sgdb-hint {
+        font-size: 11.4px;
+        line-height: 1.38;
+        color: var(--muted);
+      }
+      .sgdb-row {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .sgdb-row input {
+        padding: 6.5px 9px;
+        font-size: 11.8px;
+      }
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 11.6px;
+        border-radius: 8px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .btn-pair {
+        background: rgba(168, 85, 247, 0.22);
+        border-color: rgba(192, 132, 252, 0.48);
+        color: #f3e8ff;
+      }
+      .btn-pair:hover:not(:disabled) {
+        background: rgba(168, 85, 247, 0.35);
+      }
+      .sgdb-status {
+        display: none;
+        font-size: 11.2px;
+        line-height: 1.35;
+        font-weight: 600;
+      }
+      .sgdb-status.ok {
+        display: block;
+        color: #6ee7b7;
+      }
+      .sgdb-status.bad {
+        display: block;
+        color: #fda4af;
+      }
+
+      /* ==============================================
+         INTERACTIVE 3D AMETHYST CHECKBOX OPTION CARDS
+         ============================================== */
+      .checks {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        perspective: 720px;
+      }
+      .check-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: linear-gradient(145deg, rgba(28, 19, 48, 0.72), rgba(14, 10, 25, 0.82));
+        cursor: pointer;
+        transform-style: preserve-3d;
+        transition:
+          transform 0.22s var(--ease-spring),
+          border-color 0.2s ease,
+          box-shadow 0.22s ease,
+          background 0.2s ease;
+        box-shadow:
+          0 3px 0 rgba(12, 7, 24, 0.85),
+          0 6px 14px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        will-change: transform;
+        overflow: hidden;
+      }
+      .check-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle 120px at var(--mx, 50%) var(--my, 50%),
+          rgba(216, 180, 254, 0.18),
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      .check-card.tilting {
+        transition: transform 0.06s linear, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .check-card.tilting::before {
+        opacity: 1;
+      }
+      .check-card.checked {
+        border-color: rgba(192, 132, 252, 0.42);
+        background: linear-gradient(145deg, rgba(66, 30, 114, 0.42), rgba(20, 13, 38, 0.88));
+        box-shadow:
+          0 0 0 1px rgba(168, 85, 247, 0.16),
+          0 3px 0 rgba(48, 18, 92, 0.8),
+          0 8px 18px rgba(139, 92, 246, 0.18),
+          inset 0 1px 0 rgba(245, 208, 254, 0.18);
+      }
+      .check-card.danger-check.checked {
+        border-color: rgba(251, 113, 133, 0.52);
+        background: linear-gradient(145deg, rgba(136, 19, 55, 0.36), rgba(24, 11, 24, 0.9));
+        box-shadow:
+          0 0 0 1px rgba(251, 113, 133, 0.18),
+          0 3px 0 rgba(76, 5, 25, 0.8),
+          0 8px 18px rgba(244, 63, 94, 0.2),
+          inset 0 1px 0 rgba(254, 205, 211, 0.16);
+      }
+      .check-card.danger-check.checked .cb-3d {
+        background: linear-gradient(145deg, #fb7185 0%, #e11d48 55%, #9f1239 100%);
+        border-color: rgba(255, 228, 230, 0.72);
+        box-shadow:
+          0 3px 0 #881337,
+          0 0 14px rgba(251, 113, 133, 0.52),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+      }
+      .check-card.pressing {
+        transform: perspective(650px) translateY(2px) scale(0.985) !important;
+        box-shadow:
+          0 1px 0 rgba(48, 18, 92, 0.8),
+          0 2px 6px rgba(0, 0, 0, 0.45) !important;
+      }
+      .check-card input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* 3D Raised Keycap Checkbox Cube */
+      .cb-3d {
+        position: relative;
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(155deg, #24193b, #120c20);
+        border: 1px solid rgba(192, 132, 252, 0.28);
+        box-shadow:
+          0 3px 0 #090612,
+          0 4px 10px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        transform: translateZ(14px);
+        transition:
+          transform 0.24s var(--ease-spring),
+          background 0.2s ease,
+          box-shadow 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .check-card.checked .cb-3d {
+        background: linear-gradient(145deg, #c084fc 0%, #9333ea 55%, #6d28d9 100%);
+        border-color: rgba(250, 232, 255, 0.72);
+        box-shadow:
+          0 3px 0 #4c1d95,
+          0 0 14px rgba(192, 132, 252, 0.55),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+      }
+      .check-card.pressing .cb-3d {
+        transform: translateZ(6px) translateY(2px) scale(0.9);
+        box-shadow: 0 1px 0 #4c1d95;
+      }
+      .cb-3d.pop {
+        animation: cbPop 0.36s var(--ease-spring);
+      }
+      .cb-3d svg {
+        width: 13px;
+        height: 13px;
+        stroke: #ffffff;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        filter: drop-shadow(0 1px 2px rgba(46, 16, 101, 0.6));
+      }
+      .cb-3d path {
+        stroke-dasharray: 22;
+        stroke-dashoffset: 22;
+        transition: stroke-dashoffset 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .check-card.checked .cb-3d path {
+        stroke-dashoffset: 0;
+      }
+      .cb-ripple {
+        position: absolute;
+        inset: -4px;
+        border-radius: 10px;
+        border: 2px solid #f0abfc;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .cb-3d.pop .cb-ripple {
+        animation: cbRipple 0.42s ease-out;
+      }
+      .check-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #ebe5ff;
+        transform: translateZ(10px);
+        transition: color 0.18s ease;
+      }
+      .check-card:not(.checked) .check-label {
+        color: #b4a6d2;
+      }
+
+      /* Standard Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.11);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      /* ==============================================
+         INTERACTIVE 3D AMETHYST "INSTALL ASORIVE" BUTTON
+         ============================================== */
+      .btn-3d-wrap {
+        perspective: 540px;
+      }
+      .btn-primary-3d {
+        position: relative;
+        overflow: hidden;
+        padding: 11px 24px;
+        border-radius: 11px;
+        border: 1px solid rgba(245, 208, 254, 0.55);
+        background: linear-gradient(140deg, #a855f7 0%, #8b5cf6 48%, #c026d3 100%);
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        text-shadow: 0 1px 4px rgba(46, 16, 101, 0.55);
+        transform-style: preserve-3d;
+        box-shadow:
+          0 5px 0 #4c1d95,
+          0 0 18px rgba(168, 85, 247, 0.48),
+          0 12px 28px rgba(124, 58, 237, 0.42),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
+        transition:
+          transform 0.22s var(--ease-spring),
+          box-shadow 0.2s ease,
+          filter 0.2s ease;
+        will-change: transform;
+      }
+      .btn-primary-3d::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle 95px at var(--mx, 50%) var(--my, 30%),
+          rgba(255, 255, 255, 0.36),
+          transparent 68%
+        );
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      .btn-primary-3d::after {
+        content: "";
+        position: absolute;
+        top: -40%;
+        left: -60%;
+        width: 45%;
+        height: 180%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.34),
+          transparent
+        );
+        transform: rotate(24deg);
+        animation: btnGleam 3.6s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .btn-primary-3d.tilting {
+        transition: transform 0.06s linear, box-shadow 0.18s ease, filter 0.18s ease;
+        filter: brightness(1.08);
+        box-shadow:
+          0 6px 0 #4c1d95,
+          0 0 26px rgba(217, 70, 239, 0.62),
+          0 16px 34px rgba(124, 58, 237, 0.52),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+      }
+      .btn-primary-3d.tilting::before {
+        opacity: 1;
+      }
+      .btn-primary-3d.pressing {
+        transform: perspective(540px) translateY(4px) scale(0.975) !important;
+        box-shadow:
+          0 1px 0 #4c1d95,
+          0 0 14px rgba(168, 85, 247, 0.45),
+          0 4px 10px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+      }
+      .btn-primary-3d:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: 0 2px 0 #3b1768;
+      }
+      .btn-primary-3d span {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .btn-danger {
+        background: rgba(251, 113, 133, 0.18);
+        border-color: rgba(251, 113, 133, 0.45);
+        color: #fda4af;
+        padding: 10px 18px;
+      }
+      .footer {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .hint {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .err {
+        color: #fda4af;
+        background: rgba(251, 113, 133, 0.12);
+        border: 1px solid rgba(251, 113, 133, 0.35);
+        border-radius: 9px;
+        padding: 9px 12px;
+        font-size: 12px;
+        display: none;
+      }
+      .done-box {
+        flex: 1;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 12px;
+        animation: pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .done-ring {
+        width: 58px;
+        height: 58px;
+        border-radius: 999px;
+        background: rgba(168, 85, 247, 0.16);
+        border: 1.5px solid rgba(192, 132, 252, 0.65);
+        display: grid;
+        place-items: center;
+        color: #d8b4fe;
+      }
+      .bar-track {
+        width: 100%;
+        height: 5px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        display: none;
+      }
+      .bar-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #7c3aed, var(--violet), var(--orchid));
+        transition: width 0.35s ease;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes cbPop {
+        0% {
+          transform: translateZ(14px) scale(0.84);
+        }
+        55% {
+          transform: translateZ(18px) scale(1.14);
+        }
+        100% {
+          transform: translateZ(14px) scale(1);
+        }
+      }
+      @keyframes cbRipple {
+        from {
+          transform: scale(0.8);
+          opacity: 0.9;
+        }
+        to {
+          transform: scale(1.65);
+          opacity: 0;
+        }
+      }
+      @keyframes btnGleam {
+        0%, 62% {
+          left: -65%;
+        }
+        100% {
+          left: 145%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <div class="header-left">
+          <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="amCore" x1="10" y1="6" x2="22" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#e9d5ff" />
+                  <stop offset="0.45" stop-color="#a855f7" />
+                  <stop offset="1" stop-color="#6d28d9" />
+                </linearGradient>
+                <linearGradient id="amTL" x1="6" y1="4" x2="16" y2="14" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fae8ff" />
+                  <stop offset="1" stop-color="#c084fc" />
+                </linearGradient>
+              </defs>
+              <polygon points="16,2.5 6.5,10.5 16,8.2" fill="url(#amTL)" />
+              <polygon points="16,2.5 16,8.2 25.5,10.5" fill="#c084fc" />
+              <polygon points="6.5,10.5 10.8,13.2 16,8.2" fill="#d8b4fe" />
+              <polygon points="25.5,10.5 16,8.2 21.2,13.2" fill="#a855f7" />
+              <polygon points="6.5,10.5 6.5,21.5 10.8,13.2" fill="#a855f7" />
+              <polygon points="6.5,21.5 11.4,19.4 10.8,13.2" fill="#9333ea" />
+              <polygon points="25.5,10.5 21.2,13.2 25.5,21.5" fill="#7e22ce" />
+              <polygon points="25.5,21.5 21.2,13.2 20.6,19.4" fill="#6b21a8" />
+              <polygon points="6.5,21.5 16,29.5 11.4,19.4" fill="#7c3aed" />
+              <polygon points="11.4,19.4 16,29.5 16,23.2" fill="#5b21b6" />
+              <polygon points="25.5,21.5 20.6,19.4 16,29.5" fill="#581c87" />
+              <polygon points="20.6,19.4 16,23.2 16,29.5" fill="#4c1d95" />
+              <polygon points="16,8.2 10.8,13.2 11.4,19.4 16,23.2 20.6,19.4 21.2,13.2" fill="url(#amCore)" />
+              <path d="M16 2.5L6.5 10.5V21.5L16 29.5L25.5 21.5V10.5L16 2.5Z" stroke="rgba(245,208,254,0.75)" stroke-width="0.9" stroke-linejoin="round" />
+              <path d="M16 8.2L10.8 13.2L11.4 19.4L16 23.2L20.6 19.4L21.2 13.2L16 8.2ZM16 2.5V8.2M6.5 10.5L10.8 13.2M25.5 10.5L21.2 13.2M6.5 21.5L11.4 19.4M25.5 21.5L20.6 19.4M16 23.2V29.5" stroke="rgba(250,232,255,0.42)" stroke-width="0.65" stroke-linejoin="round" />
+              <circle cx="11" cy="10.2" r="1.25" fill="#ffffff" opacity="0.88" />
+            </svg>
+          </div>
+          <div>
+            <div class="wordmark" id="headerTitle">Aso<span>Rive</span> Setup</div>
+            <div class="etym" id="subtitle">Windows Installer · v0.0.1</div>
+          </div>
+        </div>
+
+        <label class="lang-pill" title="Choose installer & app language">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <select id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="pt">Português</option>
+            <option value="it">Italiano</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="zh">简体中文</option>
+            <option value="ru">Русский</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="errBox" class="err"></div>
+
+      <!-- INSTALL VIEW -->
+      <div id="installView" class="card">
+        <div>
+          <label class="field-label" id="installDirLabel" for="installDir">Install Location</label>
+          <div class="path-row">
+            <input id="installDir" type="text" spellcheck="false" />
+            <button id="browseBtn" class="btn">Browse…</button>
+          </div>
+        </div>
+
+        <div class="checks">
+          <label class="check-card checked" data-tilt="7">
+            <input id="chkDesktop" type="checkbox" checked />
+            <span class="cb-3d">
+              <span class="cb-ripple"></span>
+              <svg viewBox="0 0 16 16"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.6" /></svg>
+            </span>
+            <span class="check-label" id="lblDesktop">Create a Desktop shortcut</span>
+          </label>
+
+          <label class="check-card checked" data-tilt="7">
+            <input id="chkStartMenu" type="checkbox" checked />
+            <span class="cb-3d">
+              <span class="cb-ripple"></span>
+              <svg viewBox="0 0 16 16"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.6" /></svg>
+            </span>
+            <span class="check-label" id="lblStartMenu">Add to Windows Start Menu</span>
+          </label>
+
+          <label class="check-card checked" data-tilt="7">
+            <input id="chkLaunch" type="checkbox" checked />
+            <span class="cb-3d">
+              <span class="cb-ripple"></span>
+              <svg viewBox="0 0 16 16"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.6" /></svg>
+            </span>
+            <span class="check-label" id="lblLaunch">Launch AsoRive right after installing</span>
+          </label>
+        </div>
+
+        <div id="sgdbCard" class="sgdb-card">
+          <div class="sgdb-head">
+            <div class="sgdb-title-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+              <span id="sgdbTitle" class="sgdb-title">Pair SteamGridDB Account</span>
+              <span id="sgdbBadge" class="sgdb-pill">Optional</span>
+            </div>
+            <button id="sgdbGetKeyBtn" type="button" class="btn btn-sm">Get Free Key ↗</button>
+          </div>
+          <div id="sgdbHint" class="sgdb-hint">
+            Auto-fetches covers, clean 3D art &amp; logos for Epic, EA, GOG, Xbox &amp; more.
+          </div>
+          <div class="sgdb-row">
+            <input
+              id="sgdbKeyInput"
+              type="password"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Paste SteamGridDB API key (optional)…"
+            />
+            <button id="sgdbPairBtn" type="button" class="btn btn-sm btn-pair">Pair</button>
+          </div>
+          <div id="sgdbStatus" class="sgdb-status"></div>
+        </div>
+
+        <div id="progressTrack" class="bar-track">
+          <div id="progressFill" class="bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- UNINSTALL VIEW -->
+      <div id="uninstallView" class="card" style="display: none">
+        <div id="uninstallHeading" style="font-weight: 700; font-size: 16px">Uninstall AsoRive?</div>
+        <div id="uninstallDesc" style="color: var(--muted); line-height: 1.5; font-size: 12.8px">
+          This closes AsoRive if running and removes asorive.exe, AsoRive-Uninstall.exe, and Desktop / Start Menu shortcuts.
+        </div>
+        <div
+          id="uninstallPathBox"
+          class="etym"
+          style="
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(6, 5, 12, 0.72);
+            border: 1px solid var(--border);
+            word-break: break-all;
+          "
+        ></div>
+        <div class="checks">
+          <label class="check-card danger-check" data-tilt="7">
+            <input id="chkRemoveAppData" type="checkbox" />
+            <span class="cb-3d">
+              <span class="cb-ripple"></span>
+              <svg viewBox="0 0 16 16"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.6" /></svg>
+            </span>
+            <span class="check-label" id="lblRemoveAppData">Delete all AsoRive data (settings, covers, caches, profiles &amp; Quarantine backups)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- DONE VIEW -->
+      <div id="doneView" class="done-box">
+        <div class="done-ring">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div id="doneHeading" style="font-size: 20px; font-weight: 800">AsoRive is installed!</div>
+        <div id="donePath" class="etym" style="max-width: 460px; word-break: break-all"></div>
+        <div id="doneInstallActions" style="display: flex; gap: 10px; margin-top: 8px; align-items: center">
+          <button id="openDirBtn" class="btn">Open Install Folder</button>
+          <div class="btn-3d-wrap">
+            <button id="launchBtn" class="btn btn-primary-3d" data-tilt="12">
+              <span>Launch AsoRive</span>
+            </button>
+          </div>
+        </div>
+        <div id="doneUninstallActions" style="display: none; margin-top: 8px">
+          <button id="closeAfterUninstallBtn" class="btn">Close Now</button>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div id="footerBar" class="footer">
+        <div class="hint" id="footerHint">No admin prompt required · ~6.0 MB</div>
+        <div style="display: flex; gap: 10px; align-items: center">
+          <button id="switchToUninstallBtn" class="btn" style="display: none">
+            Uninstall
+          </button>
+          <button id="cancelBtn" class="btn">Cancel</button>
+          <div class="btn-3d-wrap">
+            <button id="installBtn" class="btn btn-primary-3d" data-tilt="12">
+              <span>Install AsoRive</span>
+            </button>
+          </div>
+          <button id="uninstallBtn" class="btn btn-danger" style="display: none">
+            Uninstall AsoRive
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const { invoke } = window.__TAURI__.core;
+      const { open } = window.__TAURI__.dialog;
+
+      // Single self-contained inline dictionary for all 10 supported languages (zero extra locale files)
+      const I18N = {
+        en: {
+          setupWord: "Setup",
+          uninstallWord: "Uninstaller",
+          winTitleInstall: "AsoRive Setup",
+          winTitleUninstall: "Uninstall AsoRive",
+          subInstall: "Windows Installer · v{v}",
+          subUninstall: "Windows Uninstaller · v{v}",
+          installDir: "Install Location",
+          browse: "Browse…",
+          chooseFolder: "Choose AsoRive Install Folder",
+          desktop: "Create a Desktop shortcut",
+          startMenu: "Add to Windows Start Menu",
+          launchAfter: "Launch AsoRive right after installing",
+          footerInstall: "No admin prompt required · ~{mb} MB",
+          footerUninstall: "Keeps settings & Quarantine · Keeps AsoRive-Setup.exe",
+          footerUninstallAll: "Deletes all AsoRive files & data · Keeps AsoRive-Setup.exe",
+          installBtn: "Install AsoRive",
+          updateBtn: "Update / Reinstall",
+          installing: "Installing…",
+          cancel: "Cancel",
+          uninstallShort: "Uninstall",
+          uninstallBtn: "Uninstall AsoRive",
+          removing: "Removing…",
+          uninstallHeading: "Uninstall AsoRive?",
+          uninstallDesc: "This closes AsoRive if running and removes asorive.exe, AsoRive-Uninstall.exe, and Desktop / Start Menu shortcuts.",
+          removeAppData: "Delete all AsoRive data (settings, covers, caches, profiles & Quarantine backups)",
+          doneInstalled: "AsoRive is installed!",
+          doneUninstalled: "AsoRive has been uninstalled!",
+          doneRemoved: "Removed {dir}",
+          openDir: "Open Install Folder",
+          launchNow: "Launch AsoRive",
+          closeNow: "Close Now",
+          sgdbTitle: "Pair SteamGridDB Account",
+          sgdbHint: "Auto-fetches covers, clean 3D art & logos for Epic, EA, GOG, Xbox & more.",
+          sgdbOptional: "Optional",
+          sgdbPaired: "Paired ✓",
+          sgdbAlreadyPaired: "Already paired ✓",
+          sgdbGetKey: "Get Free Key ↗",
+          sgdbPlaceholder: "Paste SteamGridDB API key (optional)…",
+          sgdbPlaceholderSaved: "Already paired — paste a new key to replace…",
+          sgdbPairBtn: "Pair",
+          sgdbVerifying: "Pairing…",
+          sgdbVerifiedMsg: "Account paired! Covers & clean art will load automatically.",
+        },
+        es: {
+          setupWord: "Instalador",
+          uninstallWord: "Desinstalador",
+          winTitleInstall: "Instalador de AsoRive",
+          winTitleUninstall: "Desinstalar AsoRive",
+          subInstall: "Instalador de Windows · v{v}",
+          subUninstall: "Desinstalador de Windows · v{v}",
+          installDir: "Carpeta de instalación",
+          browse: "Examinar…",
+          chooseFolder: "Elige la carpeta de instalación de AsoRive",
+          desktop: "Crear acceso directo en el Escritorio",
+          startMenu: "Añadir al Menú Inicio de Windows",
+          launchAfter: "Abrir AsoRive justo después de instalar",
+          footerInstall: "Sin permisos de administrador · ~{mb} MB",
+          footerUninstall: "Mantiene ajustes y Cuarentena · Mantiene AsoRive-Setup.exe",
+          footerUninstallAll: "Borra todos los datos de AsoRive · Mantiene AsoRive-Setup.exe",
+          installBtn: "Instalar AsoRive",
+          updateBtn: "Actualizar / Reinstalar",
+          installing: "Instalando…",
+          cancel: "Cancelar",
+          uninstallShort: "Desinstalar",
+          uninstallBtn: "Desinstalar AsoRive",
+          removing: "Eliminando…",
+          uninstallHeading: "¿Desinstalar AsoRive?",
+          uninstallDesc: "Esto cierra AsoRive si está abierto y elimina asorive.exe, AsoRive-Uninstall.exe y los accesos directos.",
+          removeAppData: "Borrar todos los datos de AsoRive (ajustes, portadas, caché, perfiles y Cuarentena)",
+          doneInstalled: "¡AsoRive se ha instalado!",
+          doneUninstalled: "¡AsoRive se ha desinstalado!",
+          doneRemoved: "Eliminado: {dir}",
+          openDir: "Abrir carpeta",
+          launchNow: "Abrir AsoRive",
+          closeNow: "Cerrar ahora",
+          sgdbTitle: "Vincular SteamGridDB",
+          sgdbHint: "Descarga portadas, arte 3D limpio y logos para Epic, EA, GOG, Xbox y más.",
+          sgdbOptional: "Opcional",
+          sgdbPaired: "Vinculado ✓",
+          sgdbAlreadyPaired: "Ya vinculado ✓",
+          sgdbGetKey: "Clave gratis ↗",
+          sgdbPlaceholder: "Pega tu clave API de SteamGridDB (opcional)…",
+          sgdbPlaceholderSaved: "Ya vinculado — pega una nueva clave para cambiarla…",
+          sgdbPairBtn: "Vincular",
+          sgdbVerifying: "Verificando…",
+          sgdbVerifiedMsg: "¡Cuenta vinculada! Las portadas y logos se cargarán automáticamente.",
+        },
+        fr: {
+          setupWord: "Installation",
+          uninstallWord: "Désinstallation",
+          winTitleInstall: "Installation d'AsoRive",
+          winTitleUninstall: "Désinstaller AsoRive",
+          subInstall: "Installateur Windows · v{v}",
+          subUninstall: "Désinstallateur Windows · v{v}",
+          installDir: "Dossier d'installation",
+          browse: "Parcourir…",
+          chooseFolder: "Choisir le dossier d'installation d'AsoRive",
+          desktop: "Créer un raccourci sur le Bureau",
+          startMenu: "Ajouter au menu Démarrer de Windows",
+          launchAfter: "Lancer AsoRive juste après l'installation",
+          footerInstall: "Sans droits administrateur · ~{mb} Mo",
+          footerUninstall: "Conserve paramètres et Quarantaine · Conserve AsoRive-Setup.exe",
+          footerUninstallAll: "Supprime toutes les données AsoRive · Conserve AsoRive-Setup.exe",
+          installBtn: "Installer AsoRive",
+          updateBtn: "Mettre à jour / Réinstaller",
+          installing: "Installation…",
+          cancel: "Annuler",
+          uninstallShort: "Désinstaller",
+          uninstallBtn: "Désinstaller AsoRive",
+          removing: "Suppression…",
+          uninstallHeading: "Désinstaller AsoRive ?",
+          uninstallDesc: "Ferme AsoRive s'il est ouvert et supprime asorive.exe, AsoRive-Uninstall.exe ainsi que les raccourcis.",
+          removeAppData: "Supprimer toutes les données AsoRive (paramètres, jaquettes, caches, profils et Quarantaine)",
+          doneInstalled: "AsoRive est installé !",
+          doneUninstalled: "AsoRive a été désinstallé !",
+          doneRemoved: "Supprimé : {dir}",
+          openDir: "Ouvrir le dossier",
+          launchNow: "Lancer AsoRive",
+          closeNow: "Fermer",
+          sgdbTitle: "Associer SteamGridDB",
+          sgdbHint: "Récupère jaquettes, visuels 3D sans texte et logos pour Epic, EA, GOG, Xbox…",
+          sgdbOptional: "Optionnel",
+          sgdbPaired: "Associé ✓",
+          sgdbAlreadyPaired: "Déjà associé ✓",
+          sgdbGetKey: "Clé gratuite ↗",
+          sgdbPlaceholder: "Collez votre clé API SteamGridDB (optionnel)…",
+          sgdbPlaceholderSaved: "Déjà associé — collez une nouvelle clé pour remplacer…",
+          sgdbPairBtn: "Associer",
+          sgdbVerifying: "Vérification…",
+          sgdbVerifiedMsg: "Compte associé ! Jaquettes et logos se chargeront automatiquement.",
+        },
+        de: {
+          setupWord: "Setup",
+          uninstallWord: "Deinstallation",
+          winTitleInstall: "AsoRive Setup",
+          winTitleUninstall: "AsoRive deinstallieren",
+          subInstall: "Windows-Installer · v{v}",
+          subUninstall: "Windows-Deinstaller · v{v}",
+          installDir: "Installationsordner",
+          browse: "Durchsuchen…",
+          chooseFolder: "AsoRive-Installationsordner wählen",
+          desktop: "Desktop-Verknüpfung erstellen",
+          startMenu: "Zum Windows-Startmenü hinzufügen",
+          launchAfter: "AsoRive direkt nach der Installation starten",
+          footerInstall: "Keine Adminrechte nötig · ~{mb} MB",
+          footerUninstall: "Behält Einstellungen & Quarantäne · Behält AsoRive-Setup.exe",
+          footerUninstallAll: "Löscht alle AsoRive-Dateien & Daten · Behält AsoRive-Setup.exe",
+          installBtn: "AsoRive installieren",
+          updateBtn: "Aktualisieren / Neu installieren",
+          installing: "Installiere…",
+          cancel: "Abbrechen",
+          uninstallShort: "Deinstallieren",
+          uninstallBtn: "AsoRive deinstallieren",
+          removing: "Entferne…",
+          uninstallHeading: "AsoRive deinstallieren?",
+          uninstallDesc: "Schließt AsoRive falls geöffnet und entfernt asorive.exe, AsoRive-Uninstall.exe sowie Verknüpfungen.",
+          removeAppData: "Alle AsoRive-Daten löschen (Einstellungen, Cover, Caches, Profile & Quarantäne)",
+          doneInstalled: "AsoRive wurde installiert!",
+          doneUninstalled: "AsoRive wurde deinstalliert!",
+          doneRemoved: "Entfernt: {dir}",
+          openDir: "Ordner öffnen",
+          launchNow: "AsoRive starten",
+          closeNow: "Schließen",
+          sgdbTitle: "SteamGridDB verbinden",
+          sgdbHint: "Lädt Cover, textfreie 3D-Artworks & Logos für Epic, EA, GOG, Xbox & mehr.",
+          sgdbOptional: "Optional",
+          sgdbPaired: "Verbunden ✓",
+          sgdbAlreadyPaired: "Bereits verbunden ✓",
+          sgdbGetKey: "Gratis-Key ↗",
+          sgdbPlaceholder: "SteamGridDB API-Key einfügen (optional)…",
+          sgdbPlaceholderSaved: "Bereits verbunden — neuen Key zum Ersetzen einfügen…",
+          sgdbPairBtn: "Verbinden",
+          sgdbVerifying: "Prüfe…",
+          sgdbVerifiedMsg: "Konto verbunden! Cover & Logos werden automatisch geladen.",
+        },
+        pt: {
+          setupWord: "Instalação",
+          uninstallWord: "Desinstalador",
+          winTitleInstall: "Instalação do AsoRive",
+          winTitleUninstall: "Desinstalar AsoRive",
+          subInstall: "Instalador Windows · v{v}",
+          subUninstall: "Desinstalador Windows · v{v}",
+          installDir: "Local de instalação",
+          browse: "Procurar…",
+          chooseFolder: "Escolha a pasta de instalação do AsoRive",
+          desktop: "Criar atalho na Área de Trabalho",
+          startMenu: "Adicionar ao Menu Iniciar do Windows",
+          launchAfter: "Abrir o AsoRive logo após instalar",
+          footerInstall: "Sem permissão de administrador · ~{mb} MB",
+          footerUninstall: "Mantém ajustes e Quarentena · Mantém AsoRive-Setup.exe",
+          footerUninstallAll: "Exclui todos os dados do AsoRive · Mantém AsoRive-Setup.exe",
+          installBtn: "Instalar AsoRive",
+          updateBtn: "Atualizar / Reinstalar",
+          installing: "Instalando…",
+          cancel: "Cancelar",
+          uninstallShort: "Desinstalar",
+          uninstallBtn: "Desinstalar AsoRive",
+          removing: "Removendo…",
+          uninstallHeading: "Desinstalar o AsoRive?",
+          uninstallDesc: "Fecha o AsoRive se estiver aberto e remove asorive.exe, AsoRive-Uninstall.exe e os atalhos.",
+          removeAppData: "Excluir todos os dados do AsoRive (ajustes, capas, caches, perfis e Quarentena)",
+          doneInstalled: "AsoRive foi instalado!",
+          doneUninstalled: "AsoRive foi desinstalado!",
+          doneRemoved: "Removido: {dir}",
+          openDir: "Abrir pasta",
+          launchNow: "Abrir AsoRive",
+          closeNow: "Fechar agora",
+          sgdbTitle: "Vincular SteamGridDB",
+          sgdbHint: "Baixa capas, artes 3D limpas e logos para Epic, EA, GOG, Xbox e mais.",
+          sgdbOptional: "Opcional",
+          sgdbPaired: "Vinculado ✓",
+          sgdbAlreadyPaired: "Já vinculado ✓",
+          sgdbGetKey: "Chave grátis ↗",
+          sgdbPlaceholder: "Cole sua chave API do SteamGridDB (opcional)…",
+          sgdbPlaceholderSaved: "Já vinculado — cole uma nova chave para trocar…",
+          sgdbPairBtn: "Vincular",
+          sgdbVerifying: "Verificando…",
+          sgdbVerifiedMsg: "Conta vinculada! Capas e logos serão carregados automaticamente.",
+        },
+        it: {
+          setupWord: "Installazione",
+          uninstallWord: "Disinstallazione",
+          winTitleInstall: "Installazione di AsoRive",
+          winTitleUninstall: "Disinstalla AsoRive",
+          subInstall: "Programma di installazione · v{v}",
+          subUninstall: "Disinstallazione Windows · v{v}",
+          installDir: "Cartella di installazione",
+          browse: "Sfoglia…",
+          chooseFolder: "Scegli la cartella di installazione di AsoRive",
+          desktop: "Crea collegamento sul Desktop",
+          startMenu: "Aggiungi al menu Start di Windows",
+          launchAfter: "Avvia AsoRive subito dopo l'installazione",
+          footerInstall: "Nessun privilegio admin richiesto · ~{mb} MB",
+          footerUninstall: "Mantiene impostazioni e Quarantena · Mantiene AsoRive-Setup.exe",
+          footerUninstallAll: "Elimina tutti i dati di AsoRive · Mantiene AsoRive-Setup.exe",
+          installBtn: "Installa AsoRive",
+          updateBtn: "Aggiorna / Reinstalla",
+          installing: "Installazione…",
+          cancel: "Annulla",
+          uninstallShort: "Disinstalla",
+          uninstallBtn: "Disinstalla AsoRive",
+          removing: "Rimozione…",
+          uninstallHeading: "Disinstallare AsoRive?",
+          uninstallDesc: "Chiude AsoRive se in esecuzione e rimuove asorive.exe, AsoRive-Uninstall.exe e i collegamenti.",
+          removeAppData: "Elimina tutti i dati di AsoRive (impostazioni, copertine, cache, profili e Quarantena)",
+          doneInstalled: "AsoRive è stato installato!",
+          doneUninstalled: "AsoRive è stato disinstallato!",
+          doneRemoved: "Rimosso: {dir}",
+          openDir: "Apri cartella",
+          launchNow: "Avvia AsoRive",
+          closeNow: "Chiudi ora",
+          sgdbTitle: "Collega SteamGridDB",
+          sgdbHint: "Scarica copertine, artwork 3D puliti e loghi per Epic, EA, GOG, Xbox e altri.",
+          sgdbOptional: "Opzionale",
+          sgdbPaired: "Collegato ✓",
+          sgdbAlreadyPaired: "Già collegato ✓",
+          sgdbGetKey: "Chiave gratis ↗",
+          sgdbPlaceholder: "Incolla la chiave API SteamGridDB (opzionale)…",
+          sgdbPlaceholderSaved: "Già collegato — incolla una nuova chiave per sostituirla…",
+          sgdbPairBtn: "Collega",
+          sgdbVerifying: "Verifica…",
+          sgdbVerifiedMsg: "Account collegato! Copertine e loghi si caricheranno automaticamente.",
+        },
+        ja: {
+          setupWord: "セットアップ",
+          uninstallWord: "アンインストーラー",
+          winTitleInstall: "AsoRive セットアップ",
+          winTitleUninstall: "AsoRive のアンインストール",
+          subInstall: "Windows インストーラー · v{v}",
+          subUninstall: "Windows アンインストーラー · v{v}",
+          installDir: "インストール先フォルダ",
+          browse: "参照…",
+          chooseFolder: "AsoRive のインストール先を選択",
+          desktop: "デスクトップにショートカットを作成",
+          startMenu: "Windows スタートメニューに追加",
+          launchAfter: "インストール完了後すぐに AsoRive を起動",
+          footerInstall: "管理者権限不要 · 約 {mb} MB",
+          footerUninstall: "設定と隔離は保持 · AsoRive-Setup.exe は保持",
+          footerUninstallAll: "AsoRive 関連データを全削除 · AsoRive-Setup.exe は保持",
+          installBtn: "AsoRive をインストール",
+          updateBtn: "更新 / 再インストール",
+          installing: "インストール中…",
+          cancel: "キャンセル",
+          uninstallShort: "アンインストール",
+          uninstallBtn: "AsoRive を削除",
+          removing: "削除中…",
+          uninstallHeading: "AsoRive をアンインストールしますか？",
+          uninstallDesc: "実行中の AsoRive を終了し、asorive.exe・AsoRive-Uninstall.exe およびショートカットを削除します。",
+          removeAppData: "AsoRive の全データを削除（設定・カバー・キャッシュ・プロファイル・隔離バックアップ）",
+          doneInstalled: "AsoRive のインストールが完了しました！",
+          doneUninstalled: "AsoRive をアンインストールしました！",
+          doneRemoved: "削除済み: {dir}",
+          openDir: "フォルダを開く",
+          launchNow: "AsoRive を起動",
+          closeNow: "閉じる",
+          sgdbTitle: "SteamGridDB アカウント連携",
+          sgdbHint: "Epic・EA・GOG・Xbox などのカバー、3D用クリーンアート、ロゴを自動取得します。",
+          sgdbOptional: "任意",
+          sgdbPaired: "連携済み ✓",
+          sgdbAlreadyPaired: "連携済み ✓",
+          sgdbGetKey: "無料キーを取得 ↗",
+          sgdbPlaceholder: "SteamGridDB APIキーを貼り付け（任意）…",
+          sgdbPlaceholderSaved: "連携済み — 新しいキーを貼ると上書きされます…",
+          sgdbPairBtn: "連携",
+          sgdbVerifying: "確認中…",
+          sgdbVerifiedMsg: "アカウントを連携しました！初回起動時にカバーとロゴを自動取得します。",
+        },
+        ko: {
+          setupWord: "설치",
+          uninstallWord: "제거",
+          winTitleInstall: "AsoRive 설치",
+          winTitleUninstall: "AsoRive 제거",
+          subInstall: "Windows 설치 프로그램 · v{v}",
+          subUninstall: "Windows 제거 프로그램 · v{v}",
+          installDir: "설치 위치",
+          browse: "찾아보기…",
+          chooseFolder: "AsoRive 설치 폴더 선택",
+          desktop: "바탕 화면 바로 가기 만들기",
+          startMenu: "Windows 시작 메뉴에 추가",
+          launchAfter: "설치 완료 후 바로 AsoRive 실행",
+          footerInstall: "관리자 권한 불필요 · 약 {mb} MB",
+          footerUninstall: "설정 및 격리 백업 유지 · AsoRive-Setup.exe 유지",
+          footerUninstallAll: "모든 AsoRive 데이터 삭제 · AsoRive-Setup.exe 유지",
+          installBtn: "AsoRive 설치",
+          updateBtn: "업데이트 / 재설치",
+          installing: "설치 중…",
+          cancel: "취소",
+          uninstallShort: "제거",
+          uninstallBtn: "AsoRive 제거",
+          removing: "제거 중…",
+          uninstallHeading: "AsoRive를 제거하시겠습니까?",
+          uninstallDesc: "실행 중인 AsoRive를 종료하고 asorive.exe, AsoRive-Uninstall.exe 및 바로 가기를 삭제합니다.",
+          removeAppData: "모든 AsoRive 데이터 삭제 (설정, 커버, 캐시, 프로필 및 격리 백업)",
+          doneInstalled: "AsoRive가 설치되었습니다!",
+          doneUninstalled: "AsoRive가 제거되었습니다!",
+          doneRemoved: "삭제됨: {dir}",
+          openDir: "설치 폴더 열기",
+          launchNow: "AsoRive 실행",
+          closeNow: "닫기",
+          sgdbTitle: "SteamGridDB 계정 연동",
+          sgdbHint: "Epic, EA, GOG, Xbox 게임의 커버, 3D 클린 아트 및 로고를 자동으로 불러옵니다.",
+          sgdbOptional: "선택",
+          sgdbPaired: "연동됨 ✓",
+          sgdbAlreadyPaired: "이미 연동됨 ✓",
+          sgdbGetKey: "무료 키 발급 ↗",
+          sgdbPlaceholder: "SteamGridDB API 키 붙여넣기 (선택)…",
+          sgdbPlaceholderSaved: "이미 연동됨 — 새 키를 입력해 변경할 수 있습니다…",
+          sgdbPairBtn: "연동",
+          sgdbVerifying: "확인 중…",
+          sgdbVerifiedMsg: "계정이 연동되었습니다! 첫 실행 시 커버와 로고가 자동으로 불러와집니다.",
+        },
+        zh: {
+          setupWord: "安装程序",
+          uninstallWord: "卸载程序",
+          winTitleInstall: "AsoRive 安装程序",
+          winTitleUninstall: "卸载 AsoRive",
+          subInstall: "Windows 安装程序 · v{v}",
+          subUninstall: "Windows 卸载程序 · v{v}",
+          installDir: "安装位置",
+          browse: "浏览…",
+          chooseFolder: "选择 AsoRive 安装文件夹",
+          desktop: "创建桌面快捷方式",
+          startMenu: "添加到 Windows 开始菜单",
+          launchAfter: "安装完成后立即启动 AsoRive",
+          footerInstall: "无需管理员权限 · 约 {mb} MB",
+          footerUninstall: "保留设置与隔离备份 · 保留 AsoRive-Setup.exe",
+          footerUninstallAll: "删除所有 AsoRive 文件与数据 · 保留 AsoRive-Setup.exe",
+          installBtn: "安装 AsoRive",
+          updateBtn: "更新 / 重新安装",
+          installing: "正在安装…",
+          cancel: "取消",
+          uninstallShort: "卸载",
+          uninstallBtn: "卸载 AsoRive",
+          removing: "正在卸载…",
+          uninstallHeading: "确定卸载 AsoRive？",
+          uninstallDesc: "将关闭正在运行的 AsoRive，并删除 asorive.exe、AsoRive-Uninstall.exe 及快捷方式。",
+          removeAppData: "删除所有 AsoRive 数据（设置、封面、缓存、配置文件与隔离区备份）",
+          doneInstalled: "AsoRive 安装完成！",
+          doneUninstalled: "AsoRive 已卸载！",
+          doneRemoved: "已删除：{dir}",
+          openDir: "打开安装目录",
+          launchNow: "启动 AsoRive",
+          closeNow: "立即关闭",
+          sgdbTitle: "关联 SteamGridDB 账号",
+          sgdbHint: "自动为 Epic、EA、GOG、Xbox 等游戏获取封面、无字 3D 原画与标题徽标。",
+          sgdbOptional: "可选",
+          sgdbPaired: "已关联 ✓",
+          sgdbAlreadyPaired: "已关联 ✓",
+          sgdbGetKey: "免费获取密钥 ↗",
+          sgdbPlaceholder: "粘贴 SteamGridDB API 密钥（可选）…",
+          sgdbPlaceholderSaved: "已关联 — 粘贴新密钥可替换…",
+          sgdbPairBtn: "关联",
+          sgdbVerifying: "正在验证…",
+          sgdbVerifiedMsg: "账号已关联！首次启动时将自动加载游戏封面与徽标。",
+        },
+        ru: {
+          setupWord: "Установка",
+          uninstallWord: "Удаление",
+          winTitleInstall: "Установка AsoRive",
+          winTitleUninstall: "Удаление AsoRive",
+          subInstall: "Установщик Windows · v{v}",
+          subUninstall: "Удаление для Windows · v{v}",
+          installDir: "Папка установки",
+          browse: "Обзор…",
+          chooseFolder: "Выберите папку установки AsoRive",
+          desktop: "Создать ярлык на Рабочем столе",
+          startMenu: "Добавить в меню «Пуск» Windows",
+          launchAfter: "Запустить AsoRive сразу после установки",
+          footerInstall: "Без прав администратора · ~{mb} МБ",
+          footerUninstall: "Сохраняет настройки и Карантин · Сохраняет AsoRive-Setup.exe",
+          footerUninstallAll: "Удаляет все файлы и данные AsoRive · Сохраняет AsoRive-Setup.exe",
+          installBtn: "Установить AsoRive",
+          updateBtn: "Обновить / Переустановить",
+          installing: "Установка…",
+          cancel: "Отмена",
+          uninstallShort: "Удалить",
+          uninstallBtn: "Удалить AsoRive",
+          removing: "Удаление…",
+          uninstallHeading: "Удалить AsoRive?",
+          uninstallDesc: "Закроет AsoRive и удалит asorive.exe, AsoRive-Uninstall.exe и ярлыки.",
+          removeAppData: "Удалить все данные AsoRive (настройки, обложки, кэш, профили и Карантин)",
+          doneInstalled: "AsoRive установлен!",
+          doneUninstalled: "AsoRive удалён!",
+          doneRemoved: "Удалено: {dir}",
+          openDir: "Открыть папку",
+          launchNow: "Запустить AsoRive",
+          closeNow: "Закрыть",
+          sgdbTitle: "Привязать SteamGridDB",
+          sgdbHint: "Автоматически загружает обложки, чистые 3D-арты и лого для Epic, EA, GOG, Xbox.",
+          sgdbOptional: "Необязательно",
+          sgdbPaired: "Привязано ✓",
+          sgdbAlreadyPaired: "Уже привязано ✓",
+          sgdbGetKey: "Бесплатный ключ ↗",
+          sgdbPlaceholder: "Вставьте API-ключ SteamGridDB (необязательно)…",
+          sgdbPlaceholderSaved: "Уже привязано — вставьте новый ключ для замены…",
+          sgdbPairBtn: "Привязать",
+          sgdbVerifying: "Проверка…",
+          sgdbVerifiedMsg: "Аккаунт привязан! Обложки и логотипы загрузятся автоматически.",
+        },
+      };
+
+      const langSelect = document.getElementById("langSelect");
+      const installDirInput = document.getElementById("installDir");
+      const browseBtn = document.getElementById("browseBtn");
+      const installBtn = document.getElementById("installBtn");
+      const uninstallBtn = document.getElementById("uninstallBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const errBox = document.getElementById("errBox");
+      const installView = document.getElementById("installView");
+      const uninstallView = document.getElementById("uninstallView");
+      const doneView = document.getElementById("doneView");
+      const footerBar = document.getElementById("footerBar");
+      const progressTrack = document.getElementById("progressTrack");
+      const progressFill = document.getElementById("progressFill");
+      const donePath = document.getElementById("donePath");
+      const openDirBtn = document.getElementById("openDirBtn");
+      const launchBtn = document.getElementById("launchBtn");
+      const headerTitle = document.getElementById("headerTitle");
+      const subtitleEl = document.getElementById("subtitle");
+      const footerHint = document.getElementById("footerHint");
+      const uninstallPathBox = document.getElementById("uninstallPathBox");
+      const switchToUninstallBtn = document.getElementById("switchToUninstallBtn");
+      const doneHeading = document.getElementById("doneHeading");
+      const doneInstallActions = document.getElementById("doneInstallActions");
+      const doneUninstallActions = document.getElementById("doneUninstallActions");
+      const closeAfterUninstallBtn = document.getElementById("closeAfterUninstallBtn");
+      const sgdbCard = document.getElementById("sgdbCard");
+      const sgdbTitle = document.getElementById("sgdbTitle");
+      const sgdbBadge = document.getElementById("sgdbBadge");
+      const sgdbHint = document.getElementById("sgdbHint");
+      const sgdbGetKeyBtn = document.getElementById("sgdbGetKeyBtn");
+      const sgdbKeyInput = document.getElementById("sgdbKeyInput");
+      const sgdbPairBtn = document.getElementById("sgdbPairBtn");
+      const sgdbStatus = document.getElementById("sgdbStatus");
+
+      let installedResult = null;
+      let setupState = null;
+      let inUninstallMode = false;
+      let isBusy = false;
+      let sgdbAlreadyPaired = false;
+      let sgdbVerified = false;
+      let isVerifyingSgdb = false;
+      let sgdbErrorMsg = "";
+
+      function detectInitialLang() {
+        const nav = (navigator.language || "en").toLowerCase().split(/[-_]/)[0];
+        return I18N[nav] ? nav : "en";
+      }
+
+      let currentLang = detectInitialLang();
+      langSelect.value = currentLang;
+
+      function tr(key, vars = {}) {
+        const pack = I18N[currentLang] || I18N.en;
+        let text = pack[key] || I18N.en[key] || key;
+        for (const [k, v] of Object.entries(vars)) {
+          text = text.replace(`{${k}}`, String(v));
+        }
+        return text;
+      }
+
+      function updateSgdbUi() {
+        const hasDraft = sgdbKeyInput.value.trim().length > 0;
+        const isPaired = sgdbVerified || (sgdbAlreadyPaired && !hasDraft);
+
+        sgdbTitle.textContent = tr("sgdbTitle");
+        sgdbHint.textContent = tr("sgdbHint");
+        sgdbGetKeyBtn.textContent = tr("sgdbGetKey");
+        sgdbKeyInput.placeholder = sgdbAlreadyPaired
+          ? tr("sgdbPlaceholderSaved")
+          : tr("sgdbPlaceholder");
+
+        sgdbCard.classList.toggle("paired", isPaired);
+        sgdbBadge.classList.toggle("paired", isPaired);
+        if (sgdbVerified) {
+          sgdbBadge.textContent = tr("sgdbPaired");
+        } else if (sgdbAlreadyPaired && !hasDraft) {
+          sgdbBadge.textContent = tr("sgdbAlreadyPaired");
+        } else {
+          sgdbBadge.textContent = tr("sgdbOptional");
+        }
+
+        sgdbPairBtn.textContent = isVerifyingSgdb
+          ? tr("sgdbVerifying")
+          : sgdbVerified
+            ? tr("sgdbPaired")
+            : tr("sgdbPairBtn");
+        sgdbPairBtn.disabled = isBusy || isVerifyingSgdb || !hasDraft;
+        sgdbKeyInput.disabled = isBusy || isVerifyingSgdb;
+        sgdbGetKeyBtn.disabled = isBusy;
+
+        if (sgdbErrorMsg) {
+          sgdbStatus.className = "sgdb-status bad";
+          sgdbStatus.textContent = sgdbErrorMsg;
+        } else if (sgdbVerified) {
+          sgdbStatus.className = "sgdb-status ok";
+          sgdbStatus.textContent = tr("sgdbVerifiedMsg");
+        } else {
+          sgdbStatus.className = "sgdb-status";
+          sgdbStatus.textContent = "";
+        }
+      }
+
+      function applyTranslations() {
+        document.documentElement.lang = currentLang;
+        const ver = setupState?.version || "0.0.1";
+        const mb = setupState?.payload_size_mb || "6.0";
+
+        document.getElementById("installDirLabel").textContent = tr("installDir");
+        browseBtn.textContent = tr("browse");
+        document.getElementById("lblDesktop").textContent = tr("desktop");
+        document.getElementById("lblStartMenu").textContent = tr("startMenu");
+        document.getElementById("lblLaunch").textContent = tr("launchAfter");
+        document.getElementById("uninstallHeading").textContent = tr("uninstallHeading");
+        document.getElementById("uninstallDesc").textContent = tr("uninstallDesc");
+        document.getElementById("lblRemoveAppData").textContent = tr("removeAppData");
+        openDirBtn.textContent = tr("openDir");
+        launchBtn.querySelector("span").textContent = tr("launchNow");
+        closeAfterUninstallBtn.textContent = tr("closeNow");
+        cancelBtn.textContent = tr("cancel");
+        switchToUninstallBtn.textContent = tr("uninstallShort");
+        updateSgdbUi();
+
+        if (inUninstallMode) {
+          headerTitle.innerHTML = `Aso<span>Rive</span> ${tr("uninstallWord")}`;
+          subtitleEl.textContent = tr("subUninstall", { v: ver });
+          document.title = tr("winTitleUninstall");
+          const wipeAll = Boolean(document.getElementById("chkRemoveAppData")?.checked);
+          footerHint.textContent = wipeAll ? tr("footerUninstallAll") : tr("footerUninstall");
+          if (!isBusy) uninstallBtn.textContent = tr("uninstallBtn");
+        } else {
+          headerTitle.innerHTML = `Aso<span>Rive</span> ${tr("setupWord")}`;
+          subtitleEl.textContent = tr("subInstall", { v: ver });
+          document.title = tr("winTitleInstall");
+          footerHint.textContent = tr("footerInstall", { mb });
+          if (!isBusy) {
+            installBtn.querySelector("span").textContent = setupState?.existing_install_dir
+              ? tr("updateBtn")
+              : tr("installBtn");
+          }
+        }
+      }
+
+      langSelect.addEventListener("change", () => {
+        currentLang = I18N[langSelect.value] ? langSelect.value : "en";
+        applyTranslations();
+      });
+
+      // Wire interactive 3D pointer tilt + physical press feel on checkboxes & primary buttons
+      function attach3D(el, maxTilt) {
+        el.addEventListener("pointermove", (e) => {
+          if (el.disabled) return;
+          const r = el.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          const ry = (px - 0.5) * 2 * maxTilt;
+          const rx = (0.5 - py) * 2 * (maxTilt * 0.85);
+          el.classList.add("tilting");
+          el.style.setProperty("--mx", `${Math.round(px * 100)}%`);
+          el.style.setProperty("--my", `${Math.round(py * 100)}%`);
+          el.style.transform = `perspective(620px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-1.5px) scale(1.018)`;
+        });
+        el.addEventListener("pointerleave", () => {
+          el.classList.remove("tilting", "pressing");
+          el.style.transform = "";
+        });
+        el.addEventListener("pointerdown", () => {
+          if (!el.disabled) el.classList.add("pressing");
+        });
+        el.addEventListener("pointerup", () => {
+          el.classList.remove("pressing");
+        });
+      }
+
+      document.querySelectorAll(".check-card").forEach((card) => {
+        attach3D(card, Number(card.dataset.tilt || 7));
+        const input = card.querySelector("input[type='checkbox']");
+        const box = card.querySelector(".cb-3d");
+        input.addEventListener("change", () => {
+          card.classList.toggle("checked", input.checked);
+          box.classList.remove("pop");
+          void box.offsetWidth;
+          box.classList.add("pop");
+          if (input.id === "chkRemoveAppData" && inUninstallMode) {
+            footerHint.textContent = input.checked
+              ? tr("footerUninstallAll")
+              : tr("footerUninstall");
+          }
+        });
+      });
+
+      document.querySelectorAll(".btn-primary-3d").forEach((btn) => {
+        attach3D(btn, Number(btn.dataset.tilt || 12));
+      });
+
+      function showError(msg) {
+        errBox.textContent = String(msg);
+        errBox.style.display = "block";
+      }
+
+      function enterUninstallMode(targetDir) {
+        inUninstallMode = true;
+        installView.style.display = "none";
+        uninstallView.style.display = "flex";
+        uninstallPathBox.textContent = targetDir || "";
+        installBtn.parentElement.style.display = "none";
+        switchToUninstallBtn.style.display = "none";
+        uninstallBtn.style.display = "inline-flex";
+        applyTranslations();
+      }
+
+      applyTranslations();
+
+      (async () => {
+        try {
+          const state = await invoke("get_setup_state");
+          setupState = state;
+          if (state.saved_language && I18N[state.saved_language]) {
+            currentLang = state.saved_language;
+            langSelect.value = currentLang;
+          }
+          sgdbAlreadyPaired = Boolean(state.has_saved_sgdb_key);
+          installDirInput.value = state.default_install_dir;
+          if (state.is_uninstall) {
+            enterUninstallMode(state.default_install_dir);
+          } else {
+            if (state.existing_install_dir) {
+              switchToUninstallBtn.style.display = "inline-flex";
+            }
+            applyTranslations();
+          }
+        } catch (e) {
+          showError(e);
+        }
+      })();
+
+      sgdbGetKeyBtn.addEventListener("click", async () => {
+        try {
+          await invoke("open_steamgriddb_api_page");
+        } catch (e) {
+          sgdbErrorMsg = String(e);
+          updateSgdbUi();
+        }
+      });
+
+      sgdbKeyInput.addEventListener("input", () => {
+        sgdbVerified = false;
+        sgdbErrorMsg = "";
+        updateSgdbUi();
+      });
+
+      async function verifySgdbKey() {
+        const key = sgdbKeyInput.value.trim();
+        if (!key || isBusy || isVerifyingSgdb) return;
+        isVerifyingSgdb = true;
+        sgdbVerified = false;
+        sgdbErrorMsg = "";
+        updateSgdbUi();
+        try {
+          await invoke("verify_steamgriddb_key", { apiKey: key });
+          sgdbVerified = true;
+        } catch (e) {
+          sgdbErrorMsg = String(e);
+        } finally {
+          isVerifyingSgdb = false;
+          updateSgdbUi();
+        }
+      }
+
+      sgdbPairBtn.addEventListener("click", verifySgdbKey);
+      sgdbKeyInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          void verifySgdbKey();
+        }
+      });
+
+      switchToUninstallBtn.addEventListener("click", () => {
+        enterUninstallMode(
+          setupState?.existing_install_dir || installDirInput.value
+        );
+      });
+
+      browseBtn.addEventListener("click", async () => {
+        try {
+          const picked = await open({
+            directory: true,
+            multiple: false,
+            title: tr("chooseFolder"),
+          });
+          if (typeof picked === "string" && picked) {
+            const endsWithName = /asorive$/i.test(picked.replace(/[\\/]+$/, ""));
+            installDirInput.value = endsWithName
+              ? picked
+              : `${picked.replace(/[\\/]+$/, "")}\\AsoRive`;
+          }
+        } catch (e) {
+          showError(e);
+        }
+      });
+
+      installBtn.addEventListener("click", async () => {
+        errBox.style.display = "none";
+        isBusy = true;
+        installBtn.disabled = true;
+        browseBtn.disabled = true;
+        langSelect.disabled = true;
+        updateSgdbUi();
+        installBtn.querySelector("span").textContent = tr("installing");
+        progressTrack.style.display = "block";
+        progressFill.style.width = "60%";
+
+        try {
+          const sgdbKey = sgdbKeyInput.value.trim();
+          const res = await invoke("run_install", {
+            options: {
+              install_dir: installDirInput.value,
+              create_desktop_shortcut: document.getElementById("chkDesktop").checked,
+              create_start_menu_shortcut: document.getElementById("chkStartMenu").checked,
+              ui_language: currentLang,
+              steamgriddb_api_key: sgdbKey || null,
+            },
+          });
+          progressFill.style.width = "100%";
+          installedResult = res;
+
+          if (document.getElementById("chkLaunch").checked) {
+            await invoke("launch_installed_app", { exePath: res.exe_path });
+            await invoke("close_setup");
+            return;
+          }
+
+          installView.style.display = "none";
+          footerBar.style.display = "none";
+          doneHeading.textContent = tr("doneInstalled");
+          donePath.textContent = res.install_dir;
+          doneView.style.display = "flex";
+        } catch (e) {
+          isBusy = false;
+          showError(e);
+          installBtn.disabled = false;
+          browseBtn.disabled = false;
+          langSelect.disabled = false;
+          applyTranslations();
+          progressTrack.style.display = "none";
+        }
+      });
+
+      uninstallBtn.addEventListener("click", async () => {
+        errBox.style.display = "none";
+        isBusy = true;
+        uninstallBtn.disabled = true;
+        cancelBtn.disabled = true;
+        langSelect.disabled = true;
+        uninstallBtn.textContent = tr("removing");
+        try {
+          const removeAppData = document.getElementById("chkRemoveAppData").checked;
+          const res = await invoke("run_uninstall", {
+            options: { remove_app_data: removeAppData },
+          });
+          uninstallView.style.display = "none";
+          footerBar.style.display = "none";
+          doneHeading.textContent = tr("doneUninstalled");
+          donePath.textContent = tr("doneRemoved", { dir: res.removed_dir });
+          doneInstallActions.style.display = "none";
+          doneUninstallActions.style.display = "block";
+          doneView.style.display = "flex";
+          setTimeout(() => {
+            void invoke("close_setup");
+          }, 1600);
+        } catch (e) {
+          isBusy = false;
+          showError(e);
+          uninstallBtn.disabled = false;
+          cancelBtn.disabled = false;
+          langSelect.disabled = false;
+          applyTranslations();
+        }
+      });
+
+      closeAfterUninstallBtn.addEventListener("click", () => invoke("close_setup"));
+
+      openDirBtn.addEventListener("click", async () => {
+        if (installedResult) {
+          await invoke("open_folder", { folderPath: installedResult.install_dir });
+        }
+      });
+
+      launchBtn.addEventListener("click", async () => {
+        if (installedResult) {
+          await invoke("launch_installed_app", { exePath: installedResult.exe_path });
+          await invoke("close_setup");
+        }
+      });
+
+      cancelBtn.addEventListener("click", () => invoke("close_setup"));
+    </script>
+  </body>
+</html>

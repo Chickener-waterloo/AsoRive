@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AsoRive Setup",
+  "version": "0.0.1",
+  "identifier": "com.asorive.setup",
+  "build": {
+    "frontendDist": "./ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "AsoRive Setup",
+        "width": 560,
+        "height": 636,
+        "resizable": false,
+        "center": true,
+        "backgroundColor": "#06050c"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "AsoRive",
+    "copyright": "Copyright © 2026 AsoRive",
+    "shortDescription": "AsoRive Windows Setup & Uninstaller",
+    "icon": [
+      "../src-tauri/icons/32x32.png",
+      "../src-tauri/icons/128x128.png",
+      "../src-tauri/icons/128x128@2x.png",
+      "../src-tauri/icons/icon.ico"
+    ]
+  }
+}
