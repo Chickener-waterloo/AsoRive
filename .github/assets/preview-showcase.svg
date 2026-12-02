@@ -80,7 +80,7 @@
         <circle cx="11.5" cy="10.5" r="1.4" fill="#ffffff"/>
       </g>
       <text x="56" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#ffffff">AsoRive</text>
-      <text x="56" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#c084fc">Click crystal for FAQ</text>
+      <text x="56" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#c084fc">遊び · rífa</text>
     </g>
 
     <!-- Sidebar Nav Items -->
@@ -223,20 +223,20 @@
       <rect x="22" y="106" width="410" height="10" rx="5" fill="url(#sliderTrack)"/>
       <circle cx="432" cy="111" r="12" fill="#ffffff" stroke="#a855f7" stroke-width="3.5"/>
 
-      <text x="22" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">✓ Game Mode   ✓ High-Perf Power Plan   ✓ HAGS   ✓ DirectX &amp; Shader Cache Hygiene</text>
+      <text x="22" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#cbd5e1">Slide left for gorgeous visuals — slide right for maximum frames.</text>
 
-      <!-- Right: Safety + Controller Card -->
+      <!-- Right: Vibe + Controller Card -->
       <rect x="602" y="0" width="316" height="170" rx="16" fill="#101524" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
-      <text x="624" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff">Built for Safety &amp; Couch Play</text>
+      <text x="624" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff">Made for Real Setups</text>
       <g transform="translate(624, 52)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#cbd5e1">
         <circle cx="5" cy="10" r="4" fill="#fb7185"/>
-        <text x="18" y="14">Anti-Cheat Guard (EAC / BattlEye / Vanguard)</text>
+        <text x="18" y="14">Anti-Cheat Aware Safety Guards</text>
         <circle cx="5" cy="36" r="4" fill="#c084fc"/>
-        <text x="18" y="40">Full Xbox / DualSense Gamepad Support</text>
+        <text x="18" y="40">Full Xbox &amp; DualSense Gamepad UI</text>
         <circle cx="5" cy="62" r="4" fill="#38bdf8"/>
-        <text x="18" y="66">Zip-Slip Protected Mod Extraction</text>
+        <text x="18" y="66">6 Cut-Gem Themes &amp; 3D Mod Tiles</text>
         <circle cx="5" cy="88" r="4" fill="#34d399"/>
-        <text x="18" y="92">10 Languages · 100% Local · 0 Telemetry</text>
+        <text x="18" y="92">10 Built-In Languages · Fast &amp; Native</text>
       </g>
     </g>
 

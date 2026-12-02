@@ -7,8 +7,8 @@
     </linearGradient>
   </defs>
   <rect x="1" y="1" width="878" height="348" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2"/>
-  <text x="24" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328">Localization Coverage</text>
-  <text x="856" y="34" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7c3aed">10 Languages · 772 / 772 Keys (100%)</text>
+  <text x="24" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328">Supported Languages</text>
+  <text x="856" y="34" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7c3aed">10 Languages Built In</text>
   <line x1="24" y1="48" x2="856" y2="48" stroke="#eaeef2" stroke-width="1"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">
