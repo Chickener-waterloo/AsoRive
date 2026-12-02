@@ -5,11 +5,10 @@ import {
   Gauge,
   RefreshCw,
   Settings,
-  Sparkles,
 } from "lucide-react";
 import { memo, useMemo } from "react";
 import { useAnimatedNumber } from "../hooks/useAnimatedNumber";
-import type { QuarantineBatch, SteamLibraryStatus, UsageLevel } from "../types";
+import type { QuarantineBatch, SteamLibraryStatus } from "../types";
 import { formatBytes } from "../utils/format";
 import { useI18n } from "../utils/i18n";
 import { getThemePalette } from "../utils/themes";
@@ -26,7 +25,6 @@ export type NavTab =
   | "games"
   | "optimize"
   | "quarantine"
-  | "profiles"
   | "faq"
   | "settings";
 
@@ -35,9 +33,7 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   gameCount: number;
   quarantineBatches: QuarantineBatch[];
-  profileCount: number;
   lifetimeSavedBytes: number;
-  usageLevel: UsageLevel;
   iconColor?: string;
   steamStatus: SteamLibraryStatus | null;
   isRefreshingLibrary: boolean;
@@ -50,9 +46,7 @@ export const Sidebar = memo(function Sidebar({
   onSelectTab,
   gameCount,
   quarantineBatches,
-  profileCount,
   lifetimeSavedBytes,
-  usageLevel,
   iconColor = "amethyst",
   steamStatus,
   isRefreshingLibrary,
@@ -154,19 +148,6 @@ export const Sidebar = memo(function Sidebar({
             {quarantineBatches.length}
           </span>
         </button>
-
-        {usageLevel >= 2 && (
-          <button
-            className={`nav-item ${activeTab === "profiles" ? "active" : ""}`}
-            onClick={() => onSelectTab("profiles")}
-          >
-            <span className="nav-item-left">
-              <Sparkles size={17} />
-              <span>{t("nav_profiles")}</span>
-            </span>
-            <span className="nav-badge emerald num">{profileCount}</span>
-          </button>
-        )}
 
         <button
           className={`nav-item ${activeTab === "settings" ? "active" : ""}`}

@@ -21,7 +21,6 @@ import {
   resolveGamePlatform,
 } from "./components/PlatformIcons";
 import { OptimizeView } from "./components/OptimizeView";
-import { ProfilesView } from "./components/ProfilesView";
 import { QuarantineView } from "./components/QuarantineView";
 import { ScannerView } from "./components/ScannerView";
 import { Sidebar, type NavTab } from "./components/Sidebar";
@@ -32,7 +31,6 @@ import type {
   AppSettings,
   GameDetailsOverride,
   GameInfo,
-  GameProfile,
   LanguageOption,
   OptimizationProfile,
   OptimizerPreferences,
@@ -155,7 +153,6 @@ export function App() {
   const [steamStatus, setSteamStatus] = useState<SteamLibraryStatus | null>(null);
   const [installedPlatforms, setInstalledPlatforms] = useState<Record<string, boolean>>({});
   const installedPlatformsRef = useRef<Record<string, boolean>>({});
-  const [profiles, setProfiles] = useState<GameProfile[]>([]);
   const [quarantineBatches, setQuarantineBatches] = useState<QuarantineBatch[]>([]);
   const [appEnv, setAppEnv] = useState<AppEnvironmentInfo | null>(null);
 
@@ -525,15 +522,6 @@ export function App() {
     }
   }, [settings.floating_tile_logos, settings.steamgriddb_api_key, games]);
 
-  const refreshProfiles = useCallback(async () => {
-    try {
-      const list = await api.getProfiles();
-      setProfiles(list);
-    } catch (err) {
-      showToast(`Failed to load profiles: ${String(err)}`, { isError: true });
-    }
-  }, [showToast]);
-
   const refreshAppEnv = useCallback(async () => {
     try {
       const env = await api.getAppEnvironment();
@@ -546,10 +534,9 @@ export function App() {
 
   useEffect(() => {
     void (async () => {
-      const [cfg, , , , loadedGames] = await Promise.all([
+      const [cfg, , , loadedGames] = await Promise.all([
         refreshSettings(),
         api.getSupportedLanguages().then(setLanguages).catch(() => {}),
-        refreshProfiles(),
         refreshQuarantine(),
         refreshLibrary(),
         refreshAppEnv(),
@@ -569,7 +556,6 @@ export function App() {
   }, [
     refreshAppEnv,
     refreshLibrary,
-    refreshProfiles,
     refreshQuarantine,
     refreshSettings,
     startBackgroundEstimates,
@@ -964,35 +950,6 @@ export function App() {
     showToast(tr("toast_quarantine_updated"));
   }, [handleUpdateSettings, refreshQuarantine, settings, showToast, tr]);
 
-  const handleSaveProfile = useCallback(
-    async (profile: GameProfile) => {
-      try {
-        await api.saveProfile(profile);
-        scanCacheRef.current.clear();
-        await Promise.all([refreshProfiles(), refreshLibrary()]);
-        if (selectedGame) await runScan(selectedGame, true);
-        showToast(tr("toast_profile_saved", { name: profile.name }));
-      } catch (err) {
-        showToast(tr("toast_trim_failed", { err: String(err) }), { isError: true });
-      }
-    },
-    [refreshLibrary, refreshProfiles, runScan, selectedGame, showToast, tr]
-  );
-
-  const handleDeleteProfile = useCallback(
-    async (profileId: string) => {
-      try {
-        await api.deleteProfile(profileId);
-        scanCacheRef.current.clear();
-        await Promise.all([refreshProfiles(), refreshLibrary()]);
-        showToast(tr("toast_profile_deleted"));
-      } catch (err) {
-        showToast(tr("toast_trim_failed", { err: String(err) }), { isError: true });
-      }
-    },
-    [refreshLibrary, refreshProfiles, showToast, tr]
-  );
-
   const handleRevealPath = useCallback(
     async (targetPath: string) => {
       try {
@@ -1256,14 +1213,10 @@ export function App() {
     [showToast, tr]
   );
 
-  const visibleMainTabs = useMemo<NavTab[]>(() => {
-    const list: NavTab[] = ["games", "optimize", "quarantine"];
-    if (settings.usage_level >= 2) {
-      list.push("profiles");
-    }
-    list.push("faq", "settings");
-    return list;
-  }, [settings.usage_level]);
+  const visibleMainTabs = useMemo<NavTab[]>(
+    () => ["games", "optimize", "quarantine", "faq", "settings"],
+    []
+  );
 
   const gamepadState = useGamepadNavigation({
     enabled: !showBoot,
@@ -1878,9 +1831,7 @@ export function App() {
           }}
           gameCount={gameGroups.length}
           quarantineBatches={quarantineBatches}
-          profileCount={profiles.length}
           lifetimeSavedBytes={settings.total_lifetime_saved_bytes}
-          usageLevel={settings.usage_level}
           iconColor={settings.icon_color}
           steamStatus={steamStatus}
           isRefreshingLibrary={isRefreshingLibrary}
@@ -2007,14 +1958,6 @@ export function App() {
               onPurgeBatch={handlePurgeBatch}
               onPurgeAllBatches={handlePurgeAllBatches}
               onOpenQuarantineDir={() => void handleRevealPath(settings.quarantine_dir)}
-            />
-          )}
-
-          {activeTab === "profiles" && (
-            <ProfilesView
-              profiles={profiles}
-              onSaveProfile={handleSaveProfile}
-              onDeleteProfile={handleDeleteProfile}
             />
           )}
 

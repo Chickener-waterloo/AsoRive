@@ -15,7 +15,6 @@ import {
   RotateCcw,
   Search,
   ShieldAlert,
-  Sparkles,
   Tag,
   Trash2,
   Upload,
@@ -263,12 +262,6 @@ const GameListRow = memo(function GameListRow({
                 platform: getPlatformLabel(platformId),
               })}
             />
-          )}
-          {game.matched_profile && (
-            <span className="pill pill-curated">
-              <Sparkles size={10} />
-              <span>{t("profile_badge")}</span>
-            </span>
           )}
           {game.anti_cheat && (
             <span className="pill pill-anticheat">

@@ -18,7 +18,6 @@ import {
   Scissors,
   Search,
   ShieldAlert,
-  Sparkles,
   Tag,
   X,
   Zap,
@@ -275,7 +274,6 @@ export function ScannerView({
     settings.create_video_stubs_by_default
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [showProfileTip, setShowProfileTip] = useState(false);
   const [showcaseOpen, setShowcaseOpen] = useState(false);
   const [expandedFileList, setExpandedFileList] = useState(usageLevel >= 2);
 
@@ -309,7 +307,6 @@ export function ScannerView({
     setSelectedIds(initial);
     setActiveCategory("all");
     setSearchQuery("");
-    setShowProfileTip(false);
     setScrollTop(0);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [scanResult, usageLevel]);
@@ -604,21 +601,6 @@ export function ScannerView({
               <div style={{ minWidth: 0 }}>
                 <div className="scanner-title">
                   <span>{game.name}</span>
-                  {scanResult?.matched_profile_name && usageLevel >= 1 && (
-                    <button
-                      className="pill pill-curated"
-                      style={{
-                        cursor: "pointer",
-                        border: "1px solid rgba(16,217,152,0.28)",
-                      }}
-                      onClick={() => setShowProfileTip((v) => !v)}
-                      title={t("toggle_profile_tips")}
-                    >
-                      <Sparkles size={11} />
-                      <span>{scanResult.matched_profile_name}</span>
-                      <Info size={11} />
-                    </button>
-                  )}
                   {game.anti_cheat && (
                     <InfoTooltip
                       title={t("anticheat_detected_title", { ac: game.anti_cheat })}
@@ -928,14 +910,6 @@ export function ScannerView({
               <strong>{t("anticheat_banner_strong", { ac: game.anti_cheat })}</strong>{" "}
               {t("anticheat_banner_body")}
             </div>
-          </div>
-        )}
-
-        {/* Expandable Profile Tip */}
-        {gameTab === "trim" && showProfileTip && scanResult?.matched_profile_notes && (
-          <div className="banner banner-emerald">
-            <Info size={15} style={{ flexShrink: 0, marginTop: 1 }} />
-            <div>{scanResult.matched_profile_notes}</div>
           </div>
         )}
       </div>

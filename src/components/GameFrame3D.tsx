@@ -1,4 +1,4 @@
-import { ImagePlus, Maximize2, Pencil, Play, ShieldAlert, Sparkles, Trash2, X } from "lucide-react";
+import { ImagePlus, Maximize2, Pencil, Play, ShieldAlert, Trash2, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FloatingTitleConfig, GameInfo, SeparatedTileArt } from "../types";
 import { formatBytes } from "../utils/format";
@@ -949,12 +949,6 @@ export const GameFrame3D = memo(function GameFrame3D({
                         })}
                       />
                     )
-                  )}
-                  {game.matched_profile && !hasMultiPlatformTabs && (
-                    <span className="tile-mini-tag curated" title={t("profile_badge")}>
-                      <Sparkles size={10} />
-                      <span>{t("profile_badge")}</span>
-                    </span>
                   )}
                   {game.anti_cheat && (
                     <span
