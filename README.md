@@ -8,7 +8,7 @@
 <br />
 <br />
 
-[Download](https://github.com/Chickener-waterloo/AsoRive/releases/latest) • [Features](#features) • [Mod Manager](#built-in-mod-manager) • [PC Optimizer](#whole-pc-gaming-optimizer) • [Build from Source](#building-from-source) • [Security & Signing](SECURITY.md)
+[Download](https://github.com/Chickener-waterloo/AsoRive/releases/latest) • [Features](#features) • [Mod Manager](#built-in-mod-manager) • [PC Optimizer](#whole-pc-gaming-optimizer) • [Build from Source](#building-from-source)
 
 <br />
 
@@ -60,14 +60,8 @@ Open-source native Windows desktop companion **vibe coded** with **Tauri v2 (Rus
 3. Launch **AsoRive** from the Start Menu or Desktop shortcut and enjoy.
 
 <details>
-<summary><strong>Verify Installer Integrity (SHA-256) &amp; How to Uninstall</strong></summary>
+<summary><strong>How to Completely Uninstall AsoRive</strong></summary>
 
-#### Verify `AsoRive-Setup.exe` against `SHA256SUMS.txt`
-```powershell
-Get-FileHash .\AsoRive-Setup.exe -Algorithm SHA256
-```
-
-#### How to Completely Uninstall AsoRive
 1. Open **Windows Settings → Apps → Installed apps** *(or click the **Amethyst Crystal** logo inside AsoRive to launch the uninstall shortcut directly)*.
 2. Select **AsoRive** and click **Uninstall**.
 3. *(Optional)* To also delete settings, cached artwork, and local crash logs, remove `%LOCALAPPDATA%\AsoRive`. If you still have quarantined game files, restore them inside AsoRive before removing your quarantine directory.
@@ -217,22 +211,13 @@ AsoRive is designed to be **100% local and privacy-respecting**:
 
 ---
 
-## Code Signing & Sponsors[^5]
-
-Free code signing on Windows provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-All official releases are compiled and packaged exclusively on GitHub-hosted `windows-latest` runners via [`.github/workflows/release.yml`](.github/workflows/release.yml). Read [SECURITY.md](SECURITY.md) for the full Code Signing Policy, team roles, privacy guarantees, and vulnerability reporting instructions.
-
----
-
 <div align="center">
 
 Licensed under the [**MIT License**](LICENSE) · Vibe coded with Rust, Tauri v2, and React
 
 </div>
 
-[^1]: Downloading, installing, verifying checksums, and uninstalling AsoRive on Windows.
+[^1]: Downloading, installing, and uninstalling AsoRive on Windows.
 [^2]: Overview of AsoRive's four core modules: Cleaner & Quarantine, Whole-PC Optimizer, Mod Manager, and Controller UX.
 [^3]: Built-in localization coverage across all 10 supported languages (`src/utils/i18n.ts`).
 [^4]: Compiling AsoRive and its self-contained Windows setup executable from source.
-[^5]: Open-source Windows Authenticode signing policy and sponsorship disclosure.
