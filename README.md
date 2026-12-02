@@ -17,12 +17,13 @@
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-38bdf8?style=for-the-badge&labelColor=130d24&logo=windows&logoColor=white)](#installation)
 [![License](https://img.shields.io/github/license/Chickener-waterloo/AsoRive?style=for-the-badge&color=c084fc&labelColor=130d24)](LICENSE)
 [![Telemetry](https://img.shields.io/badge/Telemetry-Zero-34d399?style=for-the-badge&labelColor=130d24)](#privacy-policy)
+[![Vibe Coded](https://img.shields.io/badge/Vibe-Coded-e879f9?style=for-the-badge&labelColor=130d24)](#about)
 
 <br />
 
-Open-source native Windows desktop companion built with **Tauri v2 (Rust + React/TypeScript)** to reclaim gigabytes of game storage safely, tune your entire PC for gaming, and manage mods from **Thunderstore** & **Nexus Mods** — all in one zero-telemetry app.
+Open-source native Windows desktop companion **vibe coded** with **Tauri v2 (Rust + React/TypeScript)** to reclaim gigabytes of game storage safely, tune your entire PC for gaming, and manage mods from **Thunderstore** & **Nexus Mods** — all in one zero-telemetry app.
 
-`Windows 10/11` `Steam` `Epic Games` `GOG` `Xbox` `Thunderstore` `Nexus Mods` `Controller Ready`
+`Windows 10/11` `Steam` `Epic Games` `GOG` `Xbox` `Thunderstore` `Nexus Mods` `Controller Ready` `Vibe Coded`
 
 <br />
 
@@ -31,6 +32,13 @@ Open-source native Windows desktop companion built with **Tauri v2 (Rust + React
 </div>
 
 <br />
+
+<a id="about"></a>
+
+> [!NOTE]
+> **Full transparency:** This project was **vibe coded** with AI assistance. Everything is open source, automated tests are included, and file trimming defaults to reversible Quarantine backups — feel free to inspect the code, report bugs, or open a PR!
+
+---
 
 > [!TIP]
 > **What does *AsoRive* mean?**
@@ -219,7 +227,7 @@ All official releases are compiled and packaged exclusively on GitHub-hosted `wi
 
 <div align="center">
 
-Licensed under the [**MIT License**](LICENSE) · Made with Rust, Tauri v2, and React
+Licensed under the [**MIT License**](LICENSE) · Vibe coded with Rust, Tauri v2, and React
 
 </div>
 
